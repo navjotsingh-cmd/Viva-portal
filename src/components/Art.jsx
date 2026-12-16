@@ -24,5 +24,3 @@ export function ActivityIcon({ sport, size = 24 }) {
 
 export const Logo = () => <span className="logo"><img src="/viva/logo.webp" alt="VIBGYOR Viva" width="420" height="261" /></span>;
 export const Photo = ({ name, alt = '', ...p }) => <img src={`/photos/${name}.webp`} alt={alt} loading="lazy" decoding="async" {...p} />;
-/** Day and month, set like a fixture list. */
-export const DateBlock = ({ iso }) => { const d = new Date(iso + 'T00:00:00'); return <time className="date" dateTime={iso}><b>{d.getDate()}</b>{d.toLocaleDateString('en-GB', { month: 'short' })}</time>; };

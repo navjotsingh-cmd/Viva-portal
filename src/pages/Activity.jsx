@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Photo } from '../components/Art.jsx';
+import { entryText } from '../components/Card.jsx';
 import { MDM, RELAYS } from '../data/config.js';
-import { FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, photoOf, seatsFor } from '../data/viva.js';
+import { FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
 import { Link, go, useStore } from '../store.jsx';
 import { canUserRegister, fmt, inr, rolesText } from '../utils/helpers.js';
 import { ROLES } from '../auth/roles.js';
-import { entryText } from './Events.jsx';
 
 export const dates = (v) => (v.start === v.end ? fmt(v.start) : `${fmt(v.start)} to ${fmt(v.end)}`);
 export const venueName = (v) => (v.name === 'TBD' ? 'Venue to be announced' : v.name);
@@ -39,7 +38,7 @@ export default function Activity({ a }) {
           {allowed ? <button type="button" className="btn go big" onClick={() => start()}>Register</button>
             : <p className="note">You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {roleList(a)} accounts. <button type="button" className="text" onClick={() => openAuth()}>Switch account</button></p>}
         </div>
-        <Photo name={photoOf(a)} width="960" height="640" loading="eager" />
+        <img src={pictureOf(a)} alt="" width="960" height="640" />
       </div></header>
       <div className="wrap act-body">
         <div className="prose">
@@ -48,7 +47,7 @@ export default function Activity({ a }) {
           {allowsDuo(a) && <p>A Parent can register a child alone, or take part together with one child. A Student registers themselves.</p>}
           <p>Open to VIBGYOR students and to students of every other school.</p>
           {a.format && <><h2>Format</h2><p>{a.format}</p></>}
-          {a.rules.length > 0 && <><h2>Rules</h2><ul>{a.rules.map((r) => <li key={r}>{r}</li>)}</ul></>}
+          {a.rules.length > 0 && <><h2>Rules</h2><ul>{[...new Set(a.rules)].map((r) => <li key={r}>{r}</li>)}</ul></>}
         </div>
         <section className="venues" aria-labelledby="ven">
           <h2 id="ven">Dates and venues</h2>

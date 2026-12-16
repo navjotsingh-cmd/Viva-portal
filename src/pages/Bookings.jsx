@@ -29,7 +29,7 @@ export default function Bookings() {
   const mine = regs.filter((r) => r.owner === user.phone);
   return (
     <>
-    <Banner title="My Bookings" art="hero-sports"><p>Your event passes, ready to show at the venue.</p></Banner>
+    <Banner title="My Bookings" img="/photos/swimming.webp"><p>Your event passes, ready to show at the venue.</p></Banner>
     <div className="wrap page">
       {mine.length ? <div className="passes">{mine.map((r) => <Pass key={r.id} r={r} />)}</div>
         : <div className="empty"><h2>No bookings yet</h2><p>Your passes appear here as soon as you register.</p><Link to="/events" className="btn go">View activities</Link></div>}

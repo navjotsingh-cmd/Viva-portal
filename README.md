@@ -17,4 +17,6 @@ Accounts, registrations and seats are kept in the browser (localStorage). There 
 ## Look and assets
 
 - Typeface: Plus Jakarta Sans, as on vibgyormun.com. Free to use (OFL) and bundled through npm.
+- Layout follows the style of dreamsetgo.com (dark picture hero with search, card rows, navy bands). No images or text are taken from it.
 - `public/viva` holds the Viva logo, banner artwork and partner logos taken from vibgyorviva.com. `public/photos` holds free stock photos (see its SOURCES.md).
+- `act-*.webp` and `cut-*.webp` in `public/viva` are crops and cut-outs of Viva's own banner artwork.

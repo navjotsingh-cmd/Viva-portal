@@ -32,10 +32,17 @@ export function Countdown({ to }) {
   return <div className="clock" role="timer" aria-live="off" aria-label={`${parts[0][0]} days and ${parts[1][0]} hours to go`}>{parts.map(([n, l]) => <span key={l} aria-hidden="true"><b key={n}>{String(n).padStart(2, '0')}</b><small>{l}</small></span>)}</div>;
 }
 
-/** Full-width heading band for the inner pages, with Viva artwork at the right. */
-export const Banner = ({ title, children, art, tone = '', wide }) => (
-  <header className={`banner ${tone}`}>
-    {art && <img className={wide ? 'wide' : ''} src={`/viva/${art}.webp`} alt="" />}
+/** Map-style contour lines for the navy bands. */
+const RINGS = Array.from({ length: 11 }, (_, i) => {
+  const r = 46 + i * 40, p = Array.from({ length: 72 }, (_, k) => { const t = k / 36 * Math.PI, q = r * (1 + 0.16 * Math.sin(3 * t + i * 0.22) + 0.09 * Math.sin(5 * t - i * 0.3) + 0.05 * Math.sin(8 * t + i)); return `${(430 + q * 1.25 * Math.cos(t)).toFixed(1)} ${(430 + q * 0.8 * Math.sin(t)).toFixed(1)}`; });
+  return 'M' + p.join('L') + 'Z';
+});
+export const Contours = () => <svg className="contours" viewBox="0 0 900 800" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">{RINGS.map((d, i) => <path key={i} d={d} strokeDasharray={i % 4 === 2 ? '3 7' : undefined} />)}</svg>;
+
+/** Full-width heading band for the inner pages, with a picture fading out of the dark. */
+export const Banner = ({ title, children, img, pos }) => (
+  <header className="banner">
+    {img && <img src={img} alt="" style={{ objectPosition: pos }} />}
     <div className="wrap"><h1>{title}</h1>{children}</div>
   </header>
 );

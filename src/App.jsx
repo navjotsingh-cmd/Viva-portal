@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, StoreProvider, go, usePath, useStore } from './store.jsx';
 import { Logo } from './components/Art.jsx';
+import Search from './components/Search.jsx';
 import Auth, { Dialog } from './components/Auth.jsx';
 import { LIVE, PHONE } from './data/site.js';
-import { activityById } from './data/viva.js';
+import { PROGRAMMES, activityById } from './data/viva.js';
 import Home from './pages/Home.jsx';
 import Events from './pages/Events.jsx';
 import Activity from './pages/Activity.jsx';
@@ -19,10 +20,12 @@ function Header({ path, onHelp }) {
   const [open, setOpen] = useState(false);
   const [media, setMedia] = useState(false);
   useEffect(() => { setOpen(false); setMedia(false); }, [path]);
+  const [down, setDown] = useState(false);
+  useEffect(() => { const f = () => setDown(window.scrollY > 60); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   const here = path.split('?')[0];
   const active = (to) => (to === '/' ? here === '/' : here.startsWith(to));
   return (
-    <header className="top">
+    <header className={'top' + (here === '/' ? ' over' : '') + (down || open ? ' solid' : '')}>
       <Link to="/" aria-label="Viva home"><Logo /></Link>
       <button type="button" className="burger" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       <nav id="nav" className={open ? 'open' : ''} aria-label="Main">
@@ -32,6 +35,7 @@ function Header({ path, onHelp }) {
             <div className={'menu' + (media ? ' show' : '')}>{MEDIA.map(([m, l]) => <Link key={m} to={m} aria-current={active(m) ? 'page' : undefined}>{l}</Link>)}</div>
           </div>
         ) : <Link key={to} to={to} className={active(to) ? 'on' : ''} aria-current={active(to) ? 'page' : undefined}>{label}</Link>)}
+        {(here !== '/' || down) && <Search />}
         <span className="acct">
           <button type="button" className="round" aria-label="How to register" title="How to register" onClick={onHelp}>i</button>
           {user ? <><Link to="/my-bookings" className={'btn line small' + (active('/my-bookings') ? ' on' : '')}>My Bookings</Link><button type="button" className="text" onClick={() => { signOut(); if (active('/register')) go('/events'); }}>Log out</button></>
@@ -42,11 +46,15 @@ function Header({ path, onHelp }) {
   );
 }
 
+const COLS = [
+  ['Programmes', PROGRAMMES.map((p) => [p.name, '/events?programme=' + p.id])],
+  ['Sports', ['Football', 'Cricket', 'Swimming', 'Basketball', 'Badminton', 'Chess'].map((s) => [s, '/events?q=' + s])],
+  ['Viva', [['Schedule', '/schedule'], ['LeaderBoard', '/leaderboard'], ['Photo Gallery', '/photos'], ['Video Gallery', '/videos'], ['About Us', '/about-us'], ['Contact Us', '/contact-us']]],
+];
 const Footer = () => (
   <footer className="foot"><div className="wrap">
-    <Logo />
-    <div><Link to="/events">Events</Link><Link to="/schedule">Schedule</Link><Link to="/about-us">About Us</Link><Link to="/contact-us">Contact Us</Link></div>
-    <div><a href={PHONE.href}>{PHONE.text}</a><a href={LIVE} target="_blank" rel="noreferrer">Terms, FAQ and general rules</a></div>
+    <div className="foot-a"><Logo /><p>Inter-school sports and talent championships by VIBGYOR.</p><a className="tel" href={PHONE.href}>{PHONE.text}</a><a href={LIVE} target="_blank" rel="noreferrer">Terms, FAQ and general rules</a></div>
+    {COLS.map(([t, l]) => <nav key={t} aria-label={t}><h2>{t}</h2><ul>{l.map(([n, to]) => <li key={n}><Link to={to}>{n}</Link></li>)}</ul></nav>)}
   </div></footer>
 );
 

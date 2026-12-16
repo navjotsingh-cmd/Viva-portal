@@ -189,6 +189,17 @@ const PHOTOS = {
   football: 'football', cricket: 'cricket', basketball: 'basketball', throwball: 'net', badminton: 'badminton', bddoubles: 'badminton', tabletennis: 'tabletennis', swimming: 'swimming', swimrelay: 'swimming', tration: 'swimming',
   gymnastics: 'gymnastics', judo: 'martial', karate: 'martial', taekwondo: 'martial', chess: 'chess', 'mdm-pickle-ball': 'court', 'mdm-junior-champs-football': 'pitch', 'mdm-junior-champs-box-cricket': 'cricket', 'mdm-junior-champs-basketball': 'basketball',
 };
-const BY_NAME = [[/cupcake|chef/, 'cupcake'], [/creative|trash|toy|waste|photography/, 'paint'], [/memory/, 'chess'], [/voices|antakshari|poetry|beatbox|improve|tales|debate|quiz|shark|spell|hackathon/, 'mic'], [/^mdm/, 'stage']];
-export const programmePhoto = { sports: 'football', 'junior-stars': 'paint', stars: 'stage', workshops: 'mic', family: 'family', vivathon: 'marathon', 'junior-champs': 'pitch' };
-export const photoOf = (a) => PHOTOS[a.sport] || (a.programme === 'sports' || a.programme === 'junior-champs' ? 'track' : BY_NAME.find(([r]) => r.test(a.sport))?.[1]) || 'track';
+const BY_NAME = [[/cupcake|chef/, 'cupcake'], [/voices|antakshari|poetry|beatbox|debate/, 'mic']];
+/* Crops of Viva's own banner artwork. */
+const CROPS = [
+  [/^karate/, 'karate'], [/taekwondo/, 'taekwondo'], [/handball/, 'handball'], [/skating/, 'skating'],
+  [/dance|heritage|talent|improve|retro-star/, 'dance'], [/style|haute|fancy|little-stars|double/, 'style'], [/creative|lens/, 'paint'],
+  [/trash|toy|hackathon|shark|tales/, 'robot'], [/look-alike|mr-and-ms|timeless/, 'family'],
+];
+/** Picture for an activity: Viva's own artwork where it shows that activity, otherwise the stand-in photo. */
+export function pictureOf(a) {
+  const own = CROPS.find(([r]) => r.test(a.sport));
+  if (own) return `/viva/act-${own[1]}.webp`;
+  const sporty = a.programme === 'sports' || a.programme === 'junior-champs';
+  return `/photos/${PHOTOS[a.sport] || (sporty ? 'track' : BY_NAME.find(([r]) => r.test(a.sport))?.[1]) || (/memory|quiz|spell/.test(a.sport) ? 'chess' : 'stage')}.webp`;
+}

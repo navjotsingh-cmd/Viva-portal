@@ -1,61 +1,71 @@
-import { DateBlock, Photo } from '../components/Art.jsx';
+import { Photo } from '../components/Art.jsx';
+import { Arrow, Card, Rail } from '../components/Card.jsx';
 import Hero from '../components/Hero.jsx';
-import { Countdown, CountUp } from '../components/Motion.jsx';
+import { Contours, Countdown, CountUp } from '../components/Motion.jsx';
 import { MEDALS, PARTNERS, STATS } from '../data/site.js';
-import { ACTIVITIES, PROGRAMMES, bandText } from '../data/viva.js';
+import { ACTIVITIES, PROGRAMMES } from '../data/viva.js';
 import { Link } from '../store.jsx';
 
-const SPORTS = ACTIVITIES.filter((a) => a.programme === 'sports' || a.programme === 'junior-champs').sort((a, b) => a.start.localeCompare(b.start));
-const city = (a) => { const l = [...new Set(a.venues.map((v) => v.city.split(',')[0]))]; return l.length > 2 ? `${l.length} cities` : l.join(', '); };
-const short = (a) => a.title.replace(/^(Girls )?Inter-School /, '$1').replace(/ (Championship|Tournament)\b/, '');
+const at = (a) => new Date(a.start + 'T00:00:00').getTime();
+const isSport = (a) => a.programme === 'sports' || a.programme === 'junior-champs';
 const venuesOf = (word) => ACTIVITIES.filter((a) => a.title.toLowerCase().includes(word)).reduce((n, a) => n + a.venues.length, 0);
-const PANELS = [['Football', 'football'], ['Cricket', 'cricket'], ['Swimming', 'swimming'], ['Basketball', 'basketball'], ['Badminton', 'badminton'], ['Judo', 'martial'], ['Table Tennis', 'tabletennis'], ['Chess', 'chess']];
-const POS = { football: '78% 50%', cricket: '74% 50%', chess: '40% 50%' };
+const SPORTS = [['Football', 'football'], ['Cricket', 'cricket'], ['Swimming', 'swimming'], ['Basketball', 'basketball'], ['Badminton', 'badminton'], ['Judo', 'martial'], ['Table Tennis', 'tabletennis'], ['Chess', 'chess']];
+const POS = { football: '86% 50%', cricket: '84% 50%', chess: '40% 50%', tabletennis: '60% 50%' };
 const MORE = ['Throwball', 'Handball', 'Kho', 'Gymnastics', 'Skating', 'Karate', 'Taekwondo', 'Fencing', 'Pickle'].filter((w) => venuesOf(w.toLowerCase()));
 const LABEL = { Kho: 'Kho Kho', Pickle: 'Pickleball' };
 const find = (w) => '/events?q=' + encodeURIComponent(w);
-const count = (p) => ACTIVITIES.filter((a) => a.programme === p.id).length;
-const at = (a) => new Date(a.start + 'T00:00:00').getTime();
+const PROG = Object.fromEntries(PROGRAMMES.map((p) => [p.id, { ...p, n: ACTIVITIES.filter((a) => a.programme === p.id).length }]));
+const Tile = ({ id, img, front, pos, className = '' }) => (
+  <Link to={'/events?programme=' + id} className={'tile ' + className}><span className="tile-bg"><img src={img} alt="" loading="lazy" style={{ objectPosition: pos }} /></span>{front && <img className="pop" src={front} alt="" loading="lazy" />}<span className="tile-t"><b>{PROG[id].name}</b><small>{PROG[id].n ? `${PROG[id].n} activities` : 'Not open yet'}</small></span></Link>
+);
 
 export default function Home() {
-  const coming = SPORTS.filter((a) => at(a) > Date.now());
-  const next = coming[0];
-  const board = coming.slice(0, 12).map((a) => `${short(a)}, ${new Date(at(a)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`);
+  const coming = ACTIVITIES.filter((a) => at(a) > Date.now()).sort((a, b) => a.start.localeCompare(b.start));
+  const next = coming.find(isSport);
+  const spot = [next, ...['stars', 'family', 'junior-stars', 'workshops', 'sports'].map((p) => coming.find((a) => a.programme === p && a !== next))].filter(Boolean);
+  const rest = coming.filter((a) => !spot.includes(a));
   return (
     <>
       <Hero />
-      <div className="led" aria-hidden="true"><div>{[0, 1].map((k) => <ul key={k}>{board.map((t) => <li key={t}>{t}</li>)}</ul>)}</div></div>
 
-      {next && <section className="nextup"><div className="wrap">
-        <div className="kick"><h2>Next event</h2><Link to={'/events/' + next.id}>{short(next)}</Link><p>{bandText(next)}, {city(next)}</p><Countdown to={at(next)} /><Link to={'/events/' + next.id} className="btn go big">View event</Link></div>
-        <ol className="fix">{coming.slice(1, 6).map((a) => (
-          <li key={a.id} className="rv"><Link to={'/events/' + a.id}><DateBlock iso={a.start} /><b>{short(a)}</b><small>{bandText(a)}</small><small>{city(a)}</small></Link></li>))}</ol>
-      </div></section>}
+      <section className="spot"><Rail title="In the spotlight">
+        {spot.map((a) => <li key={a.id}><Card a={a} dark>{a === next && <Countdown to={at(a)} />}</Card></li>)}
+      </Rail></section>
 
-      <section className="sec">
-        <div className="wrap head"><h2>Find your sport</h2><Link to="/events?programme=sports" className="btn line">View all sports</Link></div>
-        <ul className="panels">{PANELS.map(([name, photo]) => { const n = venuesOf(name.toLowerCase()); return (
-          <li key={name}><Link to={find(name)}><Photo name={photo} style={{ objectPosition: POS[photo] }} width="960" height="640" /><span><b>{name}</b><small>{n} {n === 1 ? 'venue' : 'venues'}</small></span></Link></li>); })}</ul>
-        <ul className="wrap more" aria-label="More sports">{MORE.map((w) => <li key={w}><Link to={find(w)}>{LABEL[w] || w}</Link></li>)}</ul>
+      <section className="sec"><Rail title="Upcoming sports" to="/events?programme=sports">{rest.filter(isSport).slice(0, 8).map((a) => <li key={a.id}><Card a={a} /></li>)}</Rail></section>
+      <section className="sec"><Rail title="Upcoming stage and workshops" to="/events">{rest.filter((a) => !isSport(a)).slice(0, 8).map((a) => <li key={a.id}><Card a={a} /></li>)}</Rail></section>
+
+      <section className="navy collect"><Contours /><div className="wrap">
+        <div className="collect-t"><h2>Seven programmes</h2><p>Sport, stage, skill and family events for every grade, open to students of every school.</p><Link to="/events" className="btn go">View all activities</Link></div>
+        <div className="tiles-g">
+          <Tile id="sports" img="/photos/football.webp" pos="20% 50%" front="/viva/cut-athletes.webp" className="half" />
+          <Tile id="stars" img="/photos/stage.webp" front="/viva/cut-dancer.webp" className="half" />
+          <Tile id="workshops" img="/viva/hero-workshops.webp" pos="50% 26%" className="full" />
+          <Tile id="family" img="/viva/act-family.webp" pos="50% 30%" /><Tile id="junior-stars" img="/viva/act-style.webp" pos="60% 10%" /><Tile id="junior-champs" img="/photos/pitch.webp" /><Tile id="vivathon" img="/photos/marathon.webp" />
+        </div>
+      </div></section>
+
+      <section className="wrap sec">
+        <div className="head"><h2>Discover by sport</h2></div>
+        <ul className="sports">{SPORTS.map(([name, photo]) => { const n = venuesOf(name.toLowerCase()); return (
+          <li key={name} className="rv"><Link to={find(name)}><span><Photo name={photo} style={{ objectPosition: POS[photo] }} width="960" height="640" /></span><b>{name}</b><small>{n} {n === 1 ? 'venue' : 'venues'}</small></Link></li>); })}</ul>
+        <ul className="more" aria-label="More sports">{MORE.map((w) => <li key={w}><Link to={find(w)}>{LABEL[w] || w}</Link></li>)}</ul>
       </section>
 
-      <section className="tally"><div className="wrap">
+      <section className="navy tally"><div className="wrap">
         <div><h2>Medal tally</h2><p>School rankings for 2026–27.</p><Link to="/leaderboard" className="btn go">Open the LeaderBoard</Link></div>
         <ol className="podium">{MEDALS.slice(0, 3).map(([n, g, s, b], i) => <li key={n} className={'p' + (i + 1)}><span>{n}</span><small>{g} gold, {s} silver, {b} bronze</small><b>{i + 1}</b></li>)}</ol>
       </div></section>
 
-      <section className="wrap sec">
-        <h2>Seven programmes</h2>
-        <ul className="posters">{PROGRAMMES.map((p) => (
-          <li key={p.id} className="rv"><Link to={'/events?programme=' + p.id}><img src={p.id === 'junior-champs' ? '/photos/pitch.webp' : `/viva/poster-${p.id}.webp`} alt="" width="900" height="900" loading="lazy" /><span><b>{p.name}</b><small>{count(p) ? `${count(p)} activities` : 'Not open yet'}</small></span></Link></li>))}</ul>
-      </section>
+      <section className="proud"><div className="wrap">
+        <div className="head"><h2><Link to="/about-us">Viva so far<Arrow /></Link></h2></div>
+        <div className="proud-in">
+          <img src="/viva/winners.webp" alt="Winners of The Stars Ensemble with their cheques and trophies on stage" width="828" height="552" loading="lazy" />
+          <dl className="stats">{STATS.map(([n, l]) => <div key={l}><dt>{l}</dt><dd><CountUp value={n} /></dd></div>)}</dl>
+        </div>
+      </div></section>
 
-      <section className="proud">
-        <img src="/viva/winners.webp" alt="Winners of The Stars Ensemble with their cheques and trophies on stage" width="828" height="552" loading="lazy" />
-        <div><h2>Viva so far</h2><dl className="stats">{STATS.map(([n, l]) => <div key={l}><dt>{l}</dt><dd><CountUp value={n} /></dd></div>)}</dl></div>
-      </section>
-
-      <section className="wrap sec partners"><h2>Our partners</h2><ul>{PARTNERS.map(([n, f]) => <li key={n}><img src={`/viva/partner-${f}.webp`} alt={n} loading="lazy" /></li>)}</ul></section>
+      <section className="wrap sec partners"><h2><span>Our partners</span></h2><ul>{PARTNERS.map(([n, f]) => <li key={n}><span><img src={`/viva/partner-${f}.webp`} alt="" loading="lazy" /></span><b>{n}</b></li>)}</ul></section>
     </>
   );
 }

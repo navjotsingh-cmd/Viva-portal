@@ -1,17 +1,11 @@
 import { useMemo } from 'react';
-import { DateBlock } from '../components/Art.jsx';
+import { Card } from '../components/Card.jsx';
 import { Banner } from '../components/Motion.jsx';
-import { ACTIVITIES, GRADES, PROGRAMMES, allowsDuo, bandText, eligibilityTypes, fitsAge, fitsGrade } from '../data/viva.js';
+import { ACTIVITIES, GRADES, PROGRAMMES, allowsDuo, eligibilityTypes, fitsAge, fitsGrade } from '../data/viva.js';
 import { MDM } from '../data/config.js';
-import { Link, go } from '../store.jsx';
+import { go } from '../store.jsx';
 
 const CITIES = [...new Set(ACTIVITIES.flatMap((a) => a.venues.map((v) => v.city.split(',')[0])))].filter((c) => c !== 'To be announced').sort();
-export const entryText = (a) => {
-  const s = MDM[a.sport];
-  if (s.individual) return allowsDuo(a) ? 'Solo, or parent and child' : 'Solo';
-  if (a.sport === 'mdm-look-alike') return 'Grandparent and grandchild';
-  return s.min === s.max ? (s.min === 2 ? 'Pair' : `Team of ${s.min}`) : `Team of ${s.min} to ${s.max}`;
-};
 const ENTRY = [['', 'Any'], ['solo', 'Solo'], ['team', 'Team or pair'], ['duo', 'Parent and child']];
 const FIT = [['', 'All'], ['grade', 'By grade'], ['age', 'By age']];
 
@@ -35,7 +29,7 @@ export default function Events({ params }) {
 
   return (
     <>
-    <Banner title="Events" art="hero-medal" tone="night"><p>{ACTIVITIES.length} sports, stage and skill competitions. Open to students of every school.</p></Banner>
+    <Banner title="Events" img="/viva/hero-medal.webp" pos="50% 22%"><p>{ACTIVITIES.length} sports, stage and skill competitions. Open to students of every school.</p></Banner>
     <div className="wrap page">
       <div className="filters">
         <div className="progs" role="group" aria-label="Programme">
@@ -54,14 +48,9 @@ export default function Events({ params }) {
       </div>
       {groups.map(([p, l]) => (
         <section key={p.id} className="prog">
-          <header><img src={p.id === 'junior-champs' ? '/photos/pitch.webp' : `/viva/poster-${p.id}.webp`} alt="" width="900" height="900" loading="lazy" /><h2>{p.name}</h2><p>{p.line}</p></header>
-          <ul className="lineup">
-            {l.map((a) => { const cities = [...new Set(a.venues.map((v) => v.city.split(',')[0]))].filter((c) => c !== 'To be announced'); return (
-              <li key={a.id}><Link to={'/events/' + a.id}>
-                <DateBlock iso={a.start} />
-                <span><b>{a.title}</b><small>{bandText(a)}, {entryText(a).replace(/^./, (c) => c.toLowerCase())}</small></span>
-                <span className="place">{cities.length > 2 ? `${cities.length} cities` : cities.join(', ') || 'To be announced'}</span>
-              </Link></li>); })}
+          <header><h2>{p.name}</h2><p>{p.line}</p></header>
+          <ul className="cards">
+            {l.map((a) => <li key={a.id}><Card a={a} /></li>)}
             {!l.length && <li className="none">No Vivathon activities are open yet.</li>}
           </ul>
         </section>
