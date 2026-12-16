@@ -17,8 +17,8 @@ const RELATIONS = ['Mother', 'Father', 'Guardian'];
 
 export default function Register({ a, params }) {
   const { user, openAuth } = useStore();
-  if (!user) return <div className="wrap page empty"><h1>{a.title}</h1><p>Log in to register.</p><button type="button" className="btn gold" onClick={() => openAuth()}>Login</button></div>;
-  if (!canUserRegister(a, user)) return <div className="wrap page empty"><h1>{a.title}</h1><p>You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {rolesText(a).replaceAll(' / ', ', ')} accounts.</p><button type="button" className="btn gold" onClick={() => openAuth()}>Switch account</button></div>;
+  if (!user) return <div className="wrap page empty"><h1>{a.title}</h1><p>Log in to register.</p><button type="button" className="btn go" onClick={() => openAuth()}>Login</button></div>;
+  if (!canUserRegister(a, user)) return <div className="wrap page empty"><h1>{a.title}</h1><p>You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {rolesText(a).replaceAll(' / ', ', ')} accounts.</p><button type="button" className="btn go" onClick={() => openAuth()}>Switch account</button></div>;
   return <Flow key={user.phone} a={a} user={user} params={params} />;
 }
 
@@ -188,16 +188,16 @@ function Flow({ a, user, params }) {
   };
 
   if (done) return (
-    <div className="wrap page done" style={{ '--c': p.color }}>
+    <div className="wrap page done">
       <h1 ref={head} tabIndex={-1}>You’re registered</h1><p className="lead">Your pass is saved in My Bookings.</p>
-      <Pass r={done} /><div className="row"><button type="button" className="btn gold" onClick={() => go('/my-bookings')}>Go to My Bookings</button><Link to="/events" className="btn line">View more activities</Link></div>
+      <Pass r={done} /><div className="row"><button type="button" className="btn go" onClick={() => go('/my-bookings')}>Go to My Bookings</button><Link to="/events" className="btn line">View more activities</Link></div>
     </div>);
 
   const scene = scenes[at];
   const TITLE = { where: flow.where, who: canDuo ? 'Who is taking part?' : single ? 'Tell us about you and your school' : 'Your school', choose: flow.choose, people: flow.people, review: 'Check and register' };
   const SHORT = { where: 'Venue', who: 'School', choose: { lanes: 'Races', combat: 'Weight', apparatus: 'Apparatus', chess: 'Ranking' }[a.kind] || 'Category', people: { squad: 'Squad', troupe: 'Troupe', pair: 'Partners', relay: 'Swim order' }[a.kind] || 'Details', review: 'Register' };
   return (
-    <div className="wrap reg" style={{ '--c': p.color }}>
+    <div className="wrap reg">
       <aside><Link to={'/events/' + a.id} className="crumb">Back to {a.title}</Link><Pass r={draft} live /></aside>
       <section className="book">
         <ol className="lamps" aria-label="Registration progress">{scenes.map((x, i) => <li key={x} className={i < at ? 'lit' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}><button type="button" disabled={i >= at} onClick={() => goTo(i)}>{SHORT[x]}</button></li>)}</ol>

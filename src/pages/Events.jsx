@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { Medallion } from '../components/Art.jsx';
-import { ACTIVITIES, GRADES, PROGRAMMES, allowsDuo, bandText, eligibilityTypes, fitsAge, fitsGrade } from '../data/viva.js';
+import { DateBlock, Photo } from '../components/Art.jsx';
+import { ACTIVITIES, GRADES, PROGRAMMES, allowsDuo, bandText, programmePhoto, eligibilityTypes, fitsAge, fitsGrade } from '../data/viva.js';
 import { MDM } from '../data/config.js';
 import { Link, go } from '../store.jsx';
-import { fmtShort } from '../utils/helpers.js';
 
 const CITIES = [...new Set(ACTIVITIES.flatMap((a) => a.venues.map((v) => v.city.split(',')[0])))].filter((c) => c !== 'To be announced').sort();
 export const entryText = (a) => {
@@ -35,14 +34,14 @@ export default function Events({ params }) {
 
   return (
     <div className="wrap page">
-      <h1>The line-up</h1>
+      <h1>Events</h1>
       <div className="filters">
         <div className="progs" role="group" aria-label="Programme">
-          <button type="button" aria-pressed={!q.programme} onClick={() => set({ programme: '' })}>Everything</button>
-          {PROGRAMMES.map((p) => <button key={p.id} type="button" style={{ '--c': p.color }} aria-pressed={q.programme === p.id} onClick={() => set({ programme: q.programme === p.id ? '' : p.id })}><i />{p.name}</button>)}
+          <button type="button" aria-pressed={!q.programme} onClick={() => set({ programme: '' })}>All</button>
+          {PROGRAMMES.map((p) => <button key={p.id} type="button" aria-pressed={q.programme === p.id} onClick={() => set({ programme: q.programme === p.id ? '' : p.id })}>{p.name}</button>)}
         </div>
         <div className="frow">
-          <label>Search<input type="search" placeholder="Dance, chess, Pune" value={q.q || ''} onChange={(e) => set({ q: e.target.value })} /></label>
+          <label>Search<input type="search" placeholder="Football, chess, Pune" value={q.q || ''} onChange={(e) => set({ q: e.target.value })} /></label>
           <label>Eligibility<select value={q.fit || ''} onChange={(e) => set({ fit: e.target.value, grade: '', age: '' })}>{FIT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           {q.fit === 'grade' && <label>Grade<select value={q.grade || ''} onChange={(e) => set({ grade: e.target.value })}><option value="">Any grade</option>{GRADES.map((g) => <option key={g}>{g}</option>)}</select></label>}
           {q.fit === 'age' && <label>Age in years<input type="number" min="2" max="99" value={q.age || ''} onChange={(e) => set({ age: e.target.value })} /></label>}
@@ -52,14 +51,14 @@ export default function Events({ params }) {
         <p className="count" role="status">{list.length} {list.length === 1 ? 'activity' : 'activities'}{any && <button type="button" className="text" onClick={() => go('/events', { replace: true, keep: true })}>Clear filters</button>}</p>
       </div>
       {groups.map(([p, l]) => (
-        <section key={p.id} className="prog" style={{ '--c': p.color }}>
-          <header><h2>{p.name}</h2><p>{p.line}</p></header>
+        <section key={p.id} className="prog">
+          <header><Photo name={programmePhoto[p.id]} width="960" height="640" /><h2>{p.name}</h2><p>{p.line}</p></header>
           <ul className="lineup">
             {l.map((a) => { const cities = [...new Set(a.venues.map((v) => v.city.split(',')[0]))].filter((c) => c !== 'To be announced'); return (
               <li key={a.id}><Link to={'/events/' + a.id}>
-                <Medallion a={a} color={p.color} size={64} />
-                <span><b>{a.title}</b><small>{bandText(a)}</small><small>{entryText(a)}</small></span>
-                <span className="when">{fmtShort(a.start)}<small>{cities.length > 2 ? `${cities.length} cities` : cities.join(', ') || 'Venue to be announced'}</small></span>
+                <DateBlock iso={a.start} />
+                <span><b>{a.title}</b><small>{bandText(a)}, {entryText(a).replace(/^./, (c) => c.toLowerCase())}</small></span>
+                <span className="place">{cities.length > 2 ? `${cities.length} cities` : cities.join(', ') || 'To be announced'}</span>
               </Link></li>); })}
             {!l.length && <li className="none">No Vivathon activities are open yet.</li>}
           </ul>

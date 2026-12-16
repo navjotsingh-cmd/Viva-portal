@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Medallion } from '../components/Art.jsx';
+import { Photo } from '../components/Art.jsx';
 import { MDM, RELAYS } from '../data/config.js';
-import { FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, seatsFor } from '../data/viva.js';
+import { FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, photoOf, seatsFor } from '../data/viva.js';
 import { Link, go, useStore } from '../store.jsx';
 import { canUserRegister, fmt, inr, rolesText } from '../utils/helpers.js';
 import { ROLES } from '../auth/roles.js';
@@ -30,16 +30,16 @@ export default function Activity({ a }) {
   const allowed = !user || canUserRegister(a, user);
   const start = (q = '') => { const to = `/register/${a.id}${q}`; if (user) go(to); else openAuth((u) => canUserRegister(a, u) && go(to)); };
   return (
-    <article className="page act" style={{ '--c': p.color }}>
-      <header className="act-head"><div className="wrap">
-        <Medallion a={a} color={p.color} size={190} />
+    <article className="page act">
+      <header className="act-head court"><div className="wrap">
         <div>
           <Link to={'/events?programme=' + p.id} className="crumb">{p.name}</Link>
           <h1>{a.title}</h1>
           <dl className="facts"><div><dt>Who can enter</dt><dd>{bandText(a)}</dd></div><div><dt>Entry</dt><dd>{entryText(a)}</dd></div><div><dt>Registered by</dt><dd>{roleList(a)}</dd></div></dl>
-          {allowed ? <button type="button" className="btn gold big" onClick={() => start()}>Register</button>
+          {allowed ? <button type="button" className="btn go big" onClick={() => start()}>Register</button>
             : <p className="note">You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {roleList(a)} accounts. <button type="button" className="text" onClick={() => openAuth()}>Switch account</button></p>}
         </div>
+        <Photo name={photoOf(a)} width="960" height="640" loading="eager" />
       </div></header>
       <div className="wrap act-body">
         <div className="prose">

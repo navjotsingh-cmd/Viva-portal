@@ -8,11 +8,11 @@ import { fmt, ymd } from '../utils/helpers.js';
 /* ---------- The seven VIVA programmes (one colour of the spectrum each) ---------- */
 export const PROGRAMMES = [
   { id: 'sports', name: 'Viva Sports', color: '#9B6BFF', icon: 'trophy', line: 'Inter-school tournaments across team, racquet, combat and water sports.' },
-  { id: 'junior-stars', name: 'Junior Stars Ensemble', color: '#6C7BFF', icon: 'star', line: 'First steps on a big stage for the youngest performers.' },
+  { id: 'junior-stars', name: 'Junior Stars Ensemble', color: '#6C7BFF', icon: 'star', line: 'First competitions for the youngest entrants.' },
   { id: 'stars', name: 'Stars Ensemble', color: '#35B4FF', icon: 'mic', line: 'Dance, drama, music and fashion for confident performers.' },
   { id: 'workshops', name: 'Workshops & Competitions', color: '#33CE8F', icon: 'bulb', line: 'Quizzes, pitches, art, photography and ideas against the clock.' },
-  { id: 'family', name: 'Family Fiesta', color: '#FFD447', icon: 'family', line: 'Parents and grandparents take the stage too.' },
-  { id: 'vivathon', name: 'Vivathon', color: '#FF9440', icon: 'run', line: 'The community marathon.' },
+  { id: 'family', name: 'Family Fiesta', color: '#FFD447', icon: 'family', line: 'Events for parents and grandparents.' },
+  { id: 'vivathon', name: 'Vivathon', color: '#FF9440', icon: 'run', line: 'The community run.' },
   { id: 'junior-champs', name: 'Junior Championship', color: '#FF5C77', icon: 'ball', line: 'Grade I to III leagues with smaller teams and simpler rules.' },
 ];
 export const PROGRAMME = Object.fromEntries(PROGRAMMES.map((p) => [p.id, p]));
@@ -183,3 +183,12 @@ export function seatsFor(a, venue, v, regs) {
   const shown = Math.min(left, p.threshold);
   return { ...p, left, shown, soldOut: left === 0, live: left <= p.threshold, text: left === 0 ? 'Sold out' : `${shown} ${p.unit}${shown === 1 ? '' : 's'} ${left > p.threshold ? 'available' : 'left'}` };
 }
+
+/** Which photo stands for an activity, and for a whole programme. Stand-ins until Viva supplies its own. */
+const PHOTOS = {
+  football: 'football', cricket: 'cricket', basketball: 'basketball', throwball: 'net', badminton: 'badminton', bddoubles: 'badminton', tabletennis: 'tabletennis', swimming: 'swimming', swimrelay: 'swimming', tration: 'swimming',
+  gymnastics: 'gymnastics', judo: 'martial', karate: 'martial', taekwondo: 'martial', chess: 'chess', 'mdm-pickle-ball': 'court', 'mdm-junior-champs-football': 'pitch', 'mdm-junior-champs-box-cricket': 'cricket', 'mdm-junior-champs-basketball': 'basketball',
+};
+const BY_NAME = [[/cupcake|chef/, 'cupcake'], [/creative|trash|toy|waste|photography/, 'paint'], [/memory/, 'chess'], [/voices|antakshari|poetry|beatbox|improve|tales|debate|quiz|shark|spell|hackathon/, 'mic'], [/^mdm/, 'stage']];
+export const programmePhoto = { sports: 'football', 'junior-stars': 'paint', stars: 'stage', workshops: 'mic', family: 'family', vivathon: 'marathon', 'junior-champs': 'pitch' };
+export const photoOf = (a) => PHOTOS[a.sport] || (a.programme === 'sports' || a.programme === 'junior-champs' ? 'track' : BY_NAME.find(([r]) => r.test(a.sport))?.[1]) || 'track';

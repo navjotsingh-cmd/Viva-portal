@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, StoreProvider, go, usePath, useStore } from './store.jsx';
-import { Logo, Petals } from './components/Art.jsx';
+import { Logo } from './components/Art.jsx';
 import Auth, { Dialog } from './components/Auth.jsx';
 import { LIVE, PHONE } from './data/site.js';
 import { activityById } from './data/viva.js';
@@ -33,9 +33,9 @@ function Header({ path, onHelp }) {
           </div>
         ) : <Link key={to} to={to} className={active(to) ? 'on' : ''} aria-current={active(to) ? 'page' : undefined}>{label}</Link>)}
         <span className="acct">
-          <button type="button" className="round" aria-label="How to register" onClick={onHelp}>i</button>
+          <button type="button" className="round" aria-label="How to register" title="How to register" onClick={onHelp}>i</button>
           {user ? <><Link to="/my-bookings" className={'btn line small' + (active('/my-bookings') ? ' on' : '')}>My Bookings</Link><button type="button" className="text" onClick={() => { signOut(); if (active('/register')) go('/events'); }}>Log out</button></>
-            : <button type="button" className="btn gold small" onClick={() => openAuth()}>Login</button>}
+            : <button type="button" className="btn go small" onClick={() => openAuth()}>Login</button>}
         </span>
       </nav>
     </header>
@@ -59,7 +59,7 @@ const Help = ({ onClose }) => (
       <li><b>Register.</b> Your pass appears in My Bookings straight away.</li>
     </ol>
     <p>Coaches and Teachers enter teams. Students and Individuals enter themselves. Parents enter a child, or a child and themselves where the activity allows it.</p>
-    <button type="button" className="btn gold full" onClick={() => { onClose(); go('/events'); }}>View activities</button>
+    <button type="button" className="btn go full" onClick={() => { onClose(); go('/events'); }}>View activities</button>
   </Dialog>
 );
 
@@ -83,7 +83,6 @@ export default function App() {
   const reg = path.startsWith('/register');
   return (
     <StoreProvider>
-      <Petals />
       <a className="skip" href="#main">Skip to content</a>
       <Header path={path} onHelp={() => setHelp(true)} />
       <main id="main"><Page path={path} /></main>

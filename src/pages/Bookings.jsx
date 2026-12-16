@@ -1,13 +1,13 @@
 import { PROGRAMME, activityById } from '../data/viva.js';
-import { Medallion } from '../components/Art.jsx';
+import { ActivityIcon } from '../components/Art.jsx';
 import { Link, useStore } from '../store.jsx';
 import { fmt, inr } from '../utils/helpers.js';
 
 export function Pass({ r, live }) {
   const a = activityById(r.eventId), p = PROGRAMME[a.programme];
   return (
-    <article className={'pass' + (live ? ' live' : '')} style={{ '--c': p.color }}>
-      <div className="stub"><Medallion a={a} color={p.color} size={84} /><b>{r.id || 'Your pass'}</b><small>{live ? 'Not registered yet' : 'Confirmed'}</small></div>
+    <article className={'pass' + (live ? ' live' : '')}>
+      <div className="stub"><ActivityIcon sport={a.sport} size={56} /><b>{r.id || 'Your pass'}</b><small>{live ? 'Not registered yet' : 'Confirmed'}</small></div>
       <div className="pass-main">
         <small>{p.name}</small><h3>{a.title}</h3>
         <dl>
@@ -24,13 +24,13 @@ export function Pass({ r, live }) {
 
 export default function Bookings() {
   const { user, regs, openAuth } = useStore();
-  if (!user) return <div className="wrap page empty"><h1>My Bookings</h1><p>Log in to see the activities you have registered for.</p><button type="button" className="btn gold" onClick={() => openAuth()}>Login</button></div>;
+  if (!user) return <div className="wrap page empty"><h1>My Bookings</h1><p>Log in to see the activities you have registered for.</p><button type="button" className="btn go" onClick={() => openAuth()}>Login</button></div>;
   const mine = regs.filter((r) => r.owner === user.phone);
   return (
     <div className="wrap page">
       <h1>My Bookings</h1>
       {mine.length ? <div className="passes">{mine.map((r) => <Pass key={r.id} r={r} />)}</div>
-        : <div className="empty"><h2>No bookings yet</h2><p>Your passes appear here as soon as you register.</p><Link to="/events" className="btn gold">View activities</Link></div>}
+        : <div className="empty"><h2>No bookings yet</h2><p>Your passes appear here as soon as you register.</p><Link to="/events" className="btn go">View activities</Link></div>}
     </div>
   );
 }

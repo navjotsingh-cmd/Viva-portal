@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ActivityIcon } from '../components/Art.jsx';
 import { ALBUMS, BENGALURU, CITIES, LIVE, MEDALS, PEOPLE, PHONE, STATS, VIDEOS } from '../data/site.js';
-import { ACTIVITIES, PROGRAMME, PROGRAMMES, bandText } from '../data/viva.js';
+import { ACTIVITIES, PROGRAMMES, bandText } from '../data/viva.js';
 import { Link } from '../store.jsx';
 import { mapsUrl } from '../utils/helpers.js';
 import { venueName } from './Activity.jsx';
@@ -28,7 +28,7 @@ export function Schedule() {
           <label>Programme<select value={prog} onChange={(e) => setProg(e.target.value)}><option value="">All programmes</option>{PROGRAMMES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div></div>
       {days.map(([d, list]) => { const dt = new Date(d + 'T00:00:00'); return (
         <section key={d} className="day"><h2><span>{dt.getDate()}</span>{dt.toLocaleDateString('en-GB', { weekday: 'long' })}</h2>
-          <ul>{list.map(({ a, v }) => <li key={v.id} style={{ '--c': PROGRAMME[a.programme].color }}><Link to={'/events/' + a.id}><span className="t">{v.time || 'Time to be announced'}</span><span><b>{a.title}</b><small>{bandText(a)}</small></span><small>{venueName(v)}</small></Link></li>)}</ul></section>); })}
+          <ul>{list.map(({ a, v }) => <li key={v.id}><Link to={'/events/' + a.id}><span className="t">{v.time || 'Time to be announced'}</span><span><b>{a.title}</b><small>{bandText(a)}</small></span><small>{venueName(v)}</small></Link></li>)}</ul></section>); })}
       {!days.length && <div className="empty"><h2>Nothing scheduled</h2><p>Try another month, city or programme.</p></div>}
     </div>
   );
@@ -50,14 +50,14 @@ export function LeaderBoard() {
 
 export const Photos = () => (
   <div className="wrap page"><h1>Photo Gallery</h1><p className="sub">2026 albums open on the current Viva website.</p>
-    <ul className="albums">{ALBUMS.map(([n, s], i) => <li key={n} style={{ '--c': PROGRAMMES[i % 7].color }}><a href={LIVE + '/photos'} target="_blank" rel="noreferrer"><ActivityIcon sport={s} size={92} /><b>{n}</b></a></li>)}</ul></div>
+    <ul className="albums">{ALBUMS.map(([n, s]) => <li key={n}><a href={LIVE + '/photos'} target="_blank" rel="noreferrer"><ActivityIcon sport={s} size={56} /><b>{n}</b></a></li>)}</ul></div>
 );
 
 export function Videos() {
   const [on, setOn] = useState(null);
   return (
     <div className="wrap page"><h1>Video Gallery</h1>
-      <ul className="videos">{VIDEOS.map(([t, id], i) => <li key={id} style={{ '--c': PROGRAMMES[i % 7].color }}>
+      <ul className="videos">{VIDEOS.map(([t, id]) => <li key={id}>
         {on === id ? <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} title={t} allow="autoplay; encrypted-media; fullscreen" allowFullScreen />
           : <button type="button" onClick={() => setOn(id)} aria-label={'Play ' + t}><svg viewBox="0 0 60 60" width="64" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M25 20v20l16-10Z" fill="currentColor" /></svg></button>}
         <b>{t}</b></li>)}</ul></div>
@@ -70,7 +70,7 @@ export const About = () => (
       <p>The festival covers performing arts, music, dance, theatre, fine arts, literature, STEM, personality development and sport. Each competition is designed to challenge students and reward original work.</p>
       <p>Alongside the competitions, workshops let students try new interests and build skills outside the classroom. Inter-school championships give young athletes a place to compete and learn fair play.</p>
       <p>Viva is also a family occasion. Parents and grandparents have their own events, and several activities let a parent take part with a child.</p>
-      <Link to="/events" className="btn gold">View activities</Link></div>
+      <Link to="/events" className="btn go">View activities</Link></div>
       <dl className="stats">{STATS.map(([n, l]) => <div key={l}><dt>{l}</dt><dd>{n}</dd></div>)}</dl></div>
     {['Founders', 'Core organising team'].map((g) => <section key={g} className="sec"><h2>{g}</h2><ul className="people">{PEOPLE.filter((p) => p[2] === g).map(([n, r]) => <li key={n}><b>{n}</b><small>{r}</small></li>)}</ul></section>)}</div>
 );
@@ -88,4 +88,4 @@ export function Contact() {
   );
 }
 
-export const NotFound = ({ what }) => <div className="wrap page empty"><h1>We can’t find that {what}</h1><p>It may have moved or finished.</p><Link to="/events" className="btn gold">View activities</Link></div>;
+export const NotFound = ({ what }) => <div className="wrap page empty"><h1>We can’t find that {what}</h1><p>It may have moved or finished.</p><Link to="/events" className="btn go">View activities</Link></div>;

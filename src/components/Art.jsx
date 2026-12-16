@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { PROGRAMMES, iconOf, sportIcon } from '../data/viva.js';
-import { go } from '../store.jsx';
+import { iconOf, sportIcon } from '../data/viva.js';
 
 const P = {
   trophy: 'M7 4h10v5a5 5 0 0 1-10 0ZM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8',
@@ -24,40 +22,7 @@ export function ActivityIcon({ sport, size = 24 }) {
   return n ? <Icon name={n} size={size} /> : <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sportIcon(sport) }} />;
 }
 
-const PETAL = 'M0-58C42-84 46-150 0-190C-46-150-42-84 0-58Z';
-const VEIN = 'M0-70V-172M0-96C12-104 20-116 22-130M0-96C-12-104-20-116-22-130M0-122C9-129 14-138 15-148M0-122C-9-129-14-138-15-148';
-
-/** The VIVA wheel: seven petals, seven programmes. Choosing a petal opens that programme. */
-export function Wheel({ counts }) {
-  const [on, setOn] = useState(null);
-  const p = on === null ? null : PROGRAMMES[on];
-  return (
-    <div className="wheel" onMouseLeave={() => setOn(null)}>
-      <svg viewBox="-215 -215 430 430" role="group" aria-label="VIVA programmes">
-        <defs>
-          {PROGRAMMES.map((x) => <radialGradient key={x.id} id={'g-' + x.id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="195"><stop offset=".28" stopColor={x.color} stopOpacity=".28" /><stop offset=".75" stopColor={x.color} stopOpacity=".92" /><stop offset="1" stopColor="#fff" stopOpacity=".9" /></radialGradient>)}
-          <radialGradient id="sun"><stop offset="0" stopColor="#FFF2C6" /><stop offset=".6" stopColor="#F6C35B" /><stop offset="1" stopColor="#C4831F" /></radialGradient>
-        </defs>
-        <circle r="207" className="ring" /><circle r="199" className="ring thin" />
-        <g className="rays">{Array.from({ length: 28 }, (_, i) => <path key={i} d={i % 2 ? 'M0-54L3-66L-3-66Z' : 'M-4-52L0-76L4-52Z'} transform={`rotate(${(i * 360) / 28})`} />)}</g>
-        {PROGRAMMES.map((x, i) => (
-          <g key={x.id} transform={`rotate(${(i * 360) / 7})`}>
-            <a href={'/events?programme=' + x.id} className={'petal' + (on === i ? ' on' : '')} aria-label={`${x.name}, ${counts[x.id] || 'no'} activities`}
-              onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} onClick={(e) => { e.preventDefault(); go('/events?programme=' + x.id); }}>
-              <path d={PETAL} fill={`url(#g-${x.id})`} stroke="#F6C35B" strokeWidth="1.6" />
-              <path d={VEIN} className="vein" />
-            </a>
-          </g>
-        ))}
-        <circle r="50" fill="url(#sun)" /><circle r="44" fill="none" stroke="#7A4A10" strokeWidth="1" strokeDasharray="1 5" strokeLinecap="round" />
-        <text y="10" textAnchor="middle" className="sun-text">Viva</text>
-      </svg>
-      <p className="wheel-cap" aria-live="polite">{p ? <><b style={{ color: p.color }}>{p.name}</b> {counts[p.id] ? `${counts[p.id]} activities` : 'No activities open yet'}</> : 'Choose a petal to open a programme'}</p>
-    </div>
-  );
-}
-
-/** Drifting petals behind every page. */
-export const Petals = () => <div className="petals" aria-hidden="true">{PROGRAMMES.map((p, i) => <i key={p.id} style={{ '--c': p.color, '--x': `${6 + i * 14}%`, '--d': `${-i * 5}s`, '--t': `${26 + (i % 3) * 7}s` }} />)}</div>;
-export const Logo = () => <span className="logo"><img src="/favicon.svg" alt="" width="42" height="42" /><span><b>Viva</b><small>VIBGYOR</small></span></span>;
-export const Medallion = ({ a, color, size = 88 }) => <span className="medal" style={{ '--c': color, width: size, height: size }}><ActivityIcon sport={a.sport} size={size * 0.48} /></span>;
+export const Logo = () => <span className="logo"><img src="/favicon.svg" alt="" width="38" height="38" /><span><b>Viva</b><small>VIBGYOR</small></span></span>;
+export const Photo = ({ name, alt = '', ...p }) => <img src={`/photos/${name}.webp`} alt={alt} loading="lazy" decoding="async" {...p} />;
+/** Day and month, set like a fixture list. */
+export const DateBlock = ({ iso }) => { const d = new Date(iso + 'T00:00:00'); return <time className="date" dateTime={iso}><b>{d.getDate()}</b>{d.toLocaleDateString('en-GB', { month: 'short' })}</time>; };

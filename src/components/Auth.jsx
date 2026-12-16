@@ -54,7 +54,7 @@ export default function Auth() {
     <Dialog title={step === 'phone' ? 'Log in to Viva' : step === 'signup' ? 'Create your account' : 'Enter the 6-digit code'} onClose={closeAuth}>
       {step === 'phone' && <form onSubmit={next} noValidate>
         {phoneField}{err && <p className="err" role="alert">{err}</p>}
-        <button className="btn gold full" disabled={phone.length < 10}>Continue</button>
+        <button className="btn go full" disabled={phone.length < 10}>Continue</button>
         <p className="center">New here? <button type="button" className="text" onClick={() => { setErr(''); setStep('signup'); }}>Create an account</button></p>
         <div className="preview"><p>Preview accounts, no code needed</p><div>{PREVIEW.map((u) => <button type="button" key={u.role} className="chip" onClick={() => finish(u)}>{ROLES[u.role].label}</button>)}</div></div>
       </form>}
@@ -68,7 +68,7 @@ export default function Auth() {
         <Field label="Email" id="au-em"><input id="au-em" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
         <label className="check"><input type="checkbox" checked={f.terms} onChange={(e) => setF({ ...f, terms: e.target.checked })} /> I accept the terms and conditions</label>
         {err && <p className="err" role="alert">{err}</p>}
-        <button className="btn gold full">Send code</button>
+        <button className="btn go full">Send code</button>
         <p className="center">Have an account? <button type="button" className="text" onClick={() => { setErr(''); setStep('phone'); }}>Log in</button></p>
       </form>}
       {step === 'code' && <form onSubmit={verify} noValidate>
@@ -76,7 +76,7 @@ export default function Auth() {
         <p className="note">Preview: no SMS is sent. Use code {DEMO_CODE}.</p>
         <Field label="Code" id="au-code"><input id="au-code" className="code" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} disabled={tries >= 3} value={code} onChange={(e) => { setCode(digitsOnly(e.target.value, 6)); if (tries < 3) setErr(''); }} /></Field>
         {err && <p className="err" role="alert">{err}</p>}
-        <button className="btn gold full" disabled={code.length < 6 || tries >= 3}>Verify and continue</button>
+        <button className="btn go full" disabled={code.length < 6 || tries >= 3}>Verify and continue</button>
         <p className="center"><button type="button" className="text" onClick={toCode}>Send a new code</button></p>
       </form>}
     </Dialog>
