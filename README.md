@@ -16,5 +16,5 @@ Accounts, registrations and seats are kept in the browser (localStorage). There 
 
 ## Look and assets
 
-- Typeface: Graphik, the one used on vibgyorviva.com. It is a licensed font, so `scripts/fonts.mjs` copies it from that website at build time instead of keeping it in this public repository.
+- Typeface: Plus Jakarta Sans, as on vibgyormun.com. Free to use (OFL) and bundled through npm.
 - `public/viva` holds the Viva logo, banner artwork and partner logos taken from vibgyorviva.com. `public/photos` holds free stock photos (see its SOURCES.md).
