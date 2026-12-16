@@ -22,7 +22,7 @@ export function ActivityIcon({ sport, size = 24 }) {
   return n ? <Icon name={n} size={size} /> : <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sportIcon(sport) }} />;
 }
 
-export const Logo = () => <span className="logo"><img src="/favicon.svg" alt="" width="38" height="38" /><span><b>Viva</b><small>VIBGYOR</small></span></span>;
+export const Logo = () => <span className="logo"><img src="/viva/logo.webp" alt="VIBGYOR Viva" width="420" height="261" /></span>;
 export const Photo = ({ name, alt = '', ...p }) => <img src={`/photos/${name}.webp`} alt={alt} loading="lazy" decoding="async" {...p} />;
 /** Day and month, set like a fixture list. */
 export const DateBlock = ({ iso }) => { const d = new Date(iso + 'T00:00:00'); return <time className="date" dateTime={iso}><b>{d.getDate()}</b>{d.toLocaleDateString('en-GB', { month: 'short' })}</time>; };

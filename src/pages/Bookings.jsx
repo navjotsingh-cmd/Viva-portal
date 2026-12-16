@@ -1,5 +1,6 @@
 import { PROGRAMME, activityById } from '../data/viva.js';
 import { ActivityIcon } from '../components/Art.jsx';
+import { Banner } from '../components/Motion.jsx';
 import { Link, useStore } from '../store.jsx';
 import { fmt, inr } from '../utils/helpers.js';
 
@@ -27,10 +28,12 @@ export default function Bookings() {
   if (!user) return <div className="wrap page empty"><h1>My Bookings</h1><p>Log in to see the activities you have registered for.</p><button type="button" className="btn go" onClick={() => openAuth()}>Login</button></div>;
   const mine = regs.filter((r) => r.owner === user.phone);
   return (
+    <>
+    <Banner title="My Bookings" art="hero-sports"><p>Your event passes, ready to show at the venue.</p></Banner>
     <div className="wrap page">
-      <h1>My Bookings</h1>
       {mine.length ? <div className="passes">{mine.map((r) => <Pass key={r.id} r={r} />)}</div>
         : <div className="empty"><h2>No bookings yet</h2><p>Your passes appear here as soon as you register.</p><Link to="/events" className="btn go">View activities</Link></div>}
     </div>
+    </>
   );
 }

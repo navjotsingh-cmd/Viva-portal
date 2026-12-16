@@ -2,7 +2,7 @@
 export const LIVE = 'https://vibgyorviva.com';
 export const PHONE = { text: '+91 6003 000 700', href: 'tel:+916003000700' };
 export const STATS = [['18+', 'Years'], ['7+', 'States'], ['15+', 'Cities'], ['3,500+', 'Schools'], ['2,50,000+', 'Student participants']];
-export const PARTNERS = ['imoo', 'Crazy Holidays', 'Dale Sound & Lights', 'Aryavart Production', 'Sirona'];
+export const PARTNERS = [['imoo', 'imoo'], ['Crazy Holidays', 'crazy-holidays'], ['Dale Sound & Lights', 'dale'], ['Aryavart Production', 'aryavart'], ['Sirona', 'sirona'], ['Audio Plus', 'audio-plus']];
 export const PEOPLE = [
   ['Rustom Kerawalla', 'Founder-Chairman, VIBGYOR Group of Schools', 'Founders'],
   ['Kavita Kerawalla', 'Vice-Chairperson, VIBGYOR Group of Schools', 'Founders'],

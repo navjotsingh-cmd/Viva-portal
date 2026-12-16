@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { DateBlock, Photo } from '../components/Art.jsx';
-import { ACTIVITIES, GRADES, PROGRAMMES, allowsDuo, bandText, programmePhoto, eligibilityTypes, fitsAge, fitsGrade } from '../data/viva.js';
+import { DateBlock } from '../components/Art.jsx';
+import { Banner } from '../components/Motion.jsx';
+import { ACTIVITIES, GRADES, PROGRAMMES, allowsDuo, bandText, eligibilityTypes, fitsAge, fitsGrade } from '../data/viva.js';
 import { MDM } from '../data/config.js';
 import { Link, go } from '../store.jsx';
 
@@ -33,8 +34,9 @@ export default function Events({ params }) {
   const any = Object.keys(q).length > 0;
 
   return (
+    <>
+    <Banner title="Events" art="hero-medal" tone="night"><p>{ACTIVITIES.length} sports, stage and skill competitions. Open to students of every school.</p></Banner>
     <div className="wrap page">
-      <h1>Events</h1>
       <div className="filters">
         <div className="progs" role="group" aria-label="Programme">
           <button type="button" aria-pressed={!q.programme} onClick={() => set({ programme: '' })}>All</button>
@@ -52,7 +54,7 @@ export default function Events({ params }) {
       </div>
       {groups.map(([p, l]) => (
         <section key={p.id} className="prog">
-          <header><Photo name={programmePhoto[p.id]} width="960" height="640" /><h2>{p.name}</h2><p>{p.line}</p></header>
+          <header><img src={p.id === 'junior-champs' ? '/photos/pitch.webp' : `/viva/poster-${p.id}.webp`} alt="" width="900" height="900" loading="lazy" /><h2>{p.name}</h2><p>{p.line}</p></header>
           <ul className="lineup">
             {l.map((a) => { const cities = [...new Set(a.venues.map((v) => v.city.split(',')[0]))].filter((c) => c !== 'To be announced'); return (
               <li key={a.id}><Link to={'/events/' + a.id}>
@@ -66,5 +68,6 @@ export default function Events({ params }) {
       ))}
       {!groups.length && <div className="empty"><h2>No activities match</h2><p>Try another grade, age or city.</p><button type="button" className="btn line" onClick={() => go('/events', { replace: true, keep: true })}>Clear filters</button></div>}
     </div>
+    </>
   );
 }

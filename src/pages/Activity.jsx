@@ -31,7 +31,7 @@ export default function Activity({ a }) {
   const start = (q = '') => { const to = `/register/${a.id}${q}`; if (user) go(to); else openAuth((u) => canUserRegister(a, u) && go(to)); };
   return (
     <article className="page act">
-      <header className="act-head court"><div className="wrap">
+      <header className="act-head"><div className="wrap">
         <div>
           <Link to={'/events?programme=' + p.id} className="crumb">{p.name}</Link>
           <h1>{a.title}</h1>
