@@ -15,7 +15,7 @@ h1{font-size:clamp(2.4rem,5.2vw,4.6rem);margin-bottom:.45em}h2{font-size:clamp(1
 p{margin:0 0 1em}ul,ol{padding:0;margin:0;list-style:none}a{color:var(--court);text-underline-offset:3px}small{font-size:.9rem}img{display:block;max-width:100%;height:auto}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--court);outline-offset:3px;border-radius:4px}.stage :focus-visible,.nextup :focus-visible,.tally :focus-visible,.banner :focus-visible,.act-head :focus-visible,.foot :focus-visible{outline-color:var(--ball)}h1:focus,.problems:focus{outline:none}
-.wrap{padding-inline:var(--gut)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.page{padding-block:56px 96px}.sec{padding-block:96px 0}
+.wrap{padding-inline:var(--gut)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.page{padding-block:56px 96px}.sec{padding-block:96px 0;overflow-x:clip}
 .lead{font-size:1.15rem;max-width:60ch}.sub,.note{color:var(--muted)}.center{text-align:center;margin:1em 0 0}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--ball);color:var(--ink);padding:8px 14px}
 .text{background:none;border:0;padding:4px 0;color:var(--court);font-weight:600;text-decoration:underline;text-underline-offset:3px}
