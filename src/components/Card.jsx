@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EVENT_SETS, MDM, RELAYS } from '../data/config.js';
-import { MODES, allowsDuo, bandText, offerFor, offerWindows, pictureOf } from '../data/viva.js';
+import { MODES, allowsDuo, bandText, offerFor, pictureOf } from '../data/viva.js';
 import { Link } from '../store.jsx';
 import { inr } from '../utils/helpers.js';
 
@@ -26,14 +26,11 @@ export const placeText = (a) => {
 };
 export const dayText = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** The three birds along the bottom edge of a card, today's one filled in. They belong to the event whose date the card shows. */
-function CardBirds({ venue }) {
-  const now = offerFor(venue);
-  if (!now) return <span className="cbirds shut">Registration closed</span>;
-  return <span className="cbirds">{offerWindows(venue).map((o) => {
-    const [d, m] = dayText(o.lastDay).split(' '), on = o.id === now.id;
-    return <span key={o.id} className={on ? 'on' : ''}><b>{o.name}{on && <i className="vh"> (now)</i>}</b><small>{o.off ? `${o.off}% off` : 'Full fee'}</small><small>until {d} {m}</small></span>;
-  })}</span>;
+/** The one offer running today, along the bottom edge of a card. It belongs to the event whose date the card shows. */
+function CardBird({ venue }) {
+  const o = offerFor(venue);
+  if (!o) return <span className="cbird shut">Registration closed</span>;
+  return <span className="cbird"><b>{o.name}</b><span>{o.off ? `${o.off}% off` : 'Full fee'} until {dayText(o.lastDay).replace(/ \d{4}$/, '')}</span></span>;
 }
 
 /** One activity in its programme's colour: picture with its date, then where, what, how it is entered, who can enter and the fee. */
@@ -48,7 +45,7 @@ export function Card({ a, as: H = 'h3' }) {
         <H>{a.title}</H>
         <span className="chiplet">{entryText(a)}</span><span className="card-end"><small>Who can enter</small><b>{bandText(a)}</b><small className="fee-l">Registration fee</small><b className="price">{feeText(a)}</b></span>
       </span>
-      <CardBirds venue={venue} />
+      <CardBird venue={venue} />
     </Link>
   );
 }
