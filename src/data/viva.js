@@ -39,6 +39,19 @@ export const sportIcon = (sport) => {
   return SPORT_STYLE[base].icon;
 };
 
+/* ---------- Quick filters on the Events page ----------
+ * One category per activity: [id, label, activities it covers, activity whose icon it uses]. The first match wins. */
+const CATEGORY_LIST = [
+  ['football', 'Football', /football/, 'football'], ['cricket', 'Cricket', /cricket/, 'cricket'], ['basketball', 'Basketball', /basketball/, 'basketball'], ['handball', 'Handball', /handball/, 'handball'],
+  ['badminton', 'Badminton', /^(badminton|bddoubles)$/, 'badminton'], ['swimming', 'Swimming', /^swim/, 'swimming'], ['chess', 'Chess', /^chess$/, 'chess'], ['judo', 'Judo', /^judo$/, 'judo'], ['karate', 'Karate', /^karate$/, 'karate'], ['taekwondo', 'Taekwondo', /^taekwondo$/, 'taekwondo'],
+  ['tabletennis', 'Table Tennis', /^tabletennis$/, 'tabletennis'], ['pickleball', 'Pickle Ball', /pickle/, 'mdm-pickle-ball'], ['throwball', 'Throwball', /^throwball$/, 'throwball'], ['khokho', 'Kho-Kho', /^khokho$/, 'khokho'], ['skating', 'Skating', /^skating$/, 'skating'], ['gymnastics', 'Gymnastics', /^gymnastics$/, 'gymnastics'], ['tration', 'TRATION', /^tration$/, 'tration'], ['fencing', 'Fencing', /fencing/, 'mdm-fencing'],
+  ['dance', 'Dance', /dance/, 'mdm-viva-dance-league'], ['music', 'Music', /golden|beatbox|antakshari|bands/, 'mdm-golden-voices-parents'], ['fashion', 'Fashion and dress-up', /style|haute|timeless|fancy|look-alike|improve/, 'mdm-haute-couture'],
+  ['cooking', 'Cooking', /chef|cupcake/, 'mdm-le-chef-de-cuisine'], ['art', 'Art and craft', /poster|trash/, 'mdm-recreate-trash-to-treasure'], ['film', 'Photo and film', /lens|reel/, 'mdm-reel-fest-short-film-competition'], ['quiz', 'Quiz and memory', /memory|quiz/, 'mdm-quiz-league'],
+  ['ideas', 'Ideas and inventions', /shark|hackathon/, 'mdm-student-hackathon'], ['words', 'Speaking and spelling', /spell|poetry|tales|toy|debate/, 'mdm-spell-o-mania-ind'], ['stage', 'Drama and talent', /./, 'mdm-viva-talent-arena'],
+];
+export const CATEGORIES = CATEGORY_LIST.map(([id, name, , icon]) => ({ id, name, icon }));
+export const categoryOf = (a) => CATEGORY_LIST.find(([, , re]) => re.test(a.sport))[0];
+
 /* ---------- Season dates ----------
  * SAMPLE: several dates in the sheet are already over. While DEMO_KEEP_OPEN is on, a venue whose registration has
  * closed moves forward in 4-week steps until it is open again, so every activity's flow can be tried.
