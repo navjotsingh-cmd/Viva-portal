@@ -1,1 +1,29 @@
-{ "framework": "vite", "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "images": {
+    "sizes": [
+      640,
+      1600
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "storage.googleapis.com",
+        "pathname": "/eduspark-prod-viva-content/**"
+      }
+    ]
+  }
+}

@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ActivityIcon } from '../components/Art.jsx';
 import { feeText } from '../components/Card.jsx';
 import Enquiry from '../components/Enquiry.jsx';
 import { Banner, CountUp } from '../components/Motion.jsx';
-import { ALBUMS, BENGALURU, CITIES, LIVE, MEDALS, PEOPLE, PHONE, STATS, VIDEOS } from '../data/site.js';
+import { BENGALURU, CITIES, MEDALS, PEOPLE, PHONE, STATS, VIDEOS } from '../data/site.js';
 import { ACTIVITIES, PROGRAMMES, bandText, startsAt } from '../data/viva.js';
 import { Link } from '../store.jsx';
 import { mapsUrl } from '../utils/helpers.js';
@@ -54,11 +53,6 @@ export function LeaderBoard() {
     </>
   );
 }
-
-export const Photos = () => (
-  <><Banner title="Photo Gallery" img="/viva/winners.webp" pos="50% 55%"><p>2026 albums open on the current Viva website.</p></Banner><div className="wrap page">
-    <ul className="albums">{ALBUMS.map(([n, s]) => <li key={n}><a href={LIVE + '/photos'} target="_blank" rel="noreferrer"><ActivityIcon sport={s} size={56} /><b>{n}</b></a></li>)}</ul></div></>
-);
 
 export function Videos() {
   const [on, setOn] = useState(null);

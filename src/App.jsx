@@ -11,7 +11,8 @@ import Events from './pages/Events.jsx';
 import Activity from './pages/Activity.jsx';
 import Blog from './pages/Blog.jsx';
 import Bookings from './pages/Bookings.jsx';
-import { About, Contact, LeaderBoard, NotFound, Photos, Schedule, Videos } from './pages/Info.jsx';
+import { About, Contact, LeaderBoard, NotFound, Schedule, Videos } from './pages/Info.jsx';
+import Photos from './pages/Photos.jsx';
 import Register from './register/Register.jsx';
 
 const TABS = [['/', 'Home'], ['/events', 'Events'], ['/schedule', 'Schedule'], ['/leaderboard', 'LeaderBoard'], ['media', 'Media'], ['/blog', 'Blog'], ['/about-us', 'About Us'], ['/contact-us', 'Contact Us']];
@@ -79,6 +80,7 @@ function Page({ path }) {
   const url = new URL(path, window.location.origin);
   const [, a, id] = url.pathname.split('/');
   if (!a) return <Home />;
+  if (a === 'photos') return <Photos key={id} id={id} />;
   if (a === 'blog') return <Blog key={id} id={id} />;
   if (a === 'events' && !id) return <Events params={url.searchParams} />;
   if (a === 'events' || a === 'register') {
@@ -86,7 +88,7 @@ function Page({ path }) {
     if (!act) return <NotFound what="activity" />;
     return a === 'events' ? <Activity key={id} a={act} params={url.searchParams} /> : <Register key={id} a={act} params={url.searchParams} />;
   }
-  const P = { schedule: Schedule, leaderboard: LeaderBoard, photos: Photos, videos: Videos, 'about-us': About, 'contact-us': Contact, 'my-bookings': Bookings }[a];
+  const P = { schedule: Schedule, leaderboard: LeaderBoard, videos: Videos, 'about-us': About, 'contact-us': Contact, 'my-bookings': Bookings }[a];
   return P ? <P /> : <NotFound what="page" />;
 }
 

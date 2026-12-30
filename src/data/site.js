@@ -1,5 +1,4 @@
 /* Content from the current VIVA website (vibgyorviva.com), read on 16 December 2026. */
-export const LIVE = 'https://vibgyorviva.com';
 export const PHONE = { text: '+91 6003 000 700', href: 'tel:+916003000700' };
 /* The links and number shown on vibgyorviva.com. */
 export const SOCIAL = [['Facebook', 'https://www.facebook.com/profile.php?id=61579286130929'], ['Instagram', 'https://www.instagram.com/vibgyorviva/'], ['YouTube', 'https://www.youtube.com/@VivaVIBGYOR']];
@@ -54,7 +53,6 @@ export const MEDALS = [
   ['Vagdevi Vilas School', 0, 0, 1], ['St Francis School, Hongasandra', 0, 0, 1], ['Lawrence High School, HSR Layout', 0, 0, 1],
   ['Gopalan National School, Hoodi', 0, 0, 1], ['Don Bosco School of Excellence', 0, 0, 1], ['Presidency School, Bannerghatta Road', 0, 0, 1],
 ];
-export const ALBUMS = [['Chess', 'chess'], ['Swimming', 'swimming'], ['Gymnastics', 'gymnastics'], ['Karate', 'karate'], ['Badminton', 'badminton'], ['Football', 'football'], ['Skating', 'skating']];
 export const VIDEOS = [
   ['VIBGYOR Viva 18: Round 1 auditions', '3su6XAvcFzs'], ['Stories from participants, parents and judges', 'lPBlfS__5ME'],
   ['Swimming tournament highlights', '8CC0Nud8_uQ'], ['Badminton tournament highlights', '80SVrHaXV3Q'], ['Swimming testimonials', 'R6GzIOeHTmA'],
