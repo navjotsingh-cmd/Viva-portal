@@ -1,7 +1,18 @@
 import { useRef } from 'react';
-import { MDM } from '../data/config.js';
+import { EVENT_SETS, MDM, RELAYS } from '../data/config.js';
 import { allowsDuo, bandText, pictureOf } from '../data/viva.js';
 import { Link } from '../store.jsx';
+import { inr } from '../utils/helpers.js';
+
+/** Full registration fee before any offer: "₹4,500 to ₹5,500 a team". Pass one category for its own fee, or none for the whole activity. */
+export function feeText(a, v) {
+  const s = MDM[a.sport];
+  const [fees, unit] = s.swim === 'relay' ? [RELAYS.map((r) => r.fee), 'relay team']
+    : s.eventSet ? [EVENT_SETS[s.eventSet].flatMap((g) => g.items.map((e) => e.fee)), 'race']
+    : [(v ? [v] : a.variants).map((x) => x.fee), s.individual ? 'person' : s.min === 2 && s.max === 2 ? 'pair' : 'team'];
+  const lo = Math.min(...fees), hi = Math.max(...fees);
+  return `${lo === hi ? inr(lo) : `${inr(lo)} to ${inr(hi)}`} a ${unit}`;
+}
 
 export const entryText = (a) => {
   const s = MDM[a.sport];
@@ -23,8 +34,8 @@ export function Card({ a, dark, as: H = 'h3', place, children }) {
       <span className="card-in">
         {!dark && <small>{placeText(a)}</small>}
         <H>{a.title}</H>
-        {dark ? <span className="card-end">{children || <small>{dayText(a.start)}</small>}<small>{place || placeText(a)}</small></span>
-          : <><span className="chiplet">{entryText(a)}</span><span className="card-end"><small>Who can enter</small><b>{bandText(a)}</b></span></>}
+        {dark ? <span className="card-end">{children || <small>{dayText(a.start)}</small>}<small>{place || placeText(a)}</small><b className="price">{feeText(a)}</b></span>
+          : <><span className="chiplet">{entryText(a)}</span><span className="card-end"><small>Who can enter</small><b>{bandText(a)}</b><small className="fee-l">Registration fee</small><b className="price">{feeText(a)}</b></span></>}
       </span>
     </Link>
   );

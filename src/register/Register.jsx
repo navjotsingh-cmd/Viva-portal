@@ -5,7 +5,8 @@ import { FLOWS, PROGRAMME, afterOffer, allowsDuo, duoVariant, offerFor, offerTex
 import { ROLES, SINGLE_ENTRY_ROLES } from '../auth/roles.js';
 import { Link, go, useStore } from '../store.jsx';
 import { Field } from '../components/Auth.jsx';
-import { Birds, Seats, catName, dates, feeText, venueName } from '../pages/Activity.jsx';
+import { Birds, Seats, catName, dates, venueName } from '../pages/Activity.jsx';
+import { feeText } from '../components/Card.jsx';
 import { Pass } from '../pages/Bookings.jsx';
 import { ageOn, bornBefore, canUserRegister, digitsOnly, dobISO, emptyRow, inr, isVibgyorSchool, rolesText, rowErrors, rowFilled, rowVals, rules, ymd } from '../utils/helpers.js';
 import { categoriesOf, emptyVariantState, initReg, regTotal, regView, relayEntriesOf, validateCoach, validateRelayTeam, validateSchool, validateVariant } from '../utils/registration.js';

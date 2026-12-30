@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ActivityIcon } from '../components/Art.jsx';
+import { feeText } from '../components/Card.jsx';
 import { Banner, CountUp } from '../components/Motion.jsx';
 import { ALBUMS, BENGALURU, CITIES, LIVE, MEDALS, PEOPLE, PHONE, STATS, VIDEOS } from '../data/site.js';
-import { ACTIVITIES, PROGRAMMES, bandText } from '../data/viva.js';
+import { ACTIVITIES, PROGRAMMES, bandText, startsAt } from '../data/viva.js';
 import { Link } from '../store.jsx';
 import { mapsUrl } from '../utils/helpers.js';
 import { venueName } from './Activity.jsx';
 
 const month = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-const SESSIONS = ACTIVITIES.flatMap((a) => a.venues.map((v) => ({ a, v }))).sort((x, y) => x.v.start.localeCompare(y.v.start));
+const SESSIONS = ACTIVITIES.flatMap((a) => a.venues.map((v) => ({ a, v }))).sort((x, y) => startsAt(x.v) - startsAt(y.v));
 const MONTHS = [...new Set(SESSIONS.map((s) => month(s.v.start)))];
 const S_CITIES = [...new Set(SESSIONS.map((s) => s.v.city.split(',')[0]))].filter((c) => c !== 'To be announced').sort();
 
@@ -30,7 +31,7 @@ export function Schedule() {
           <label>Programme<select value={prog} onChange={(e) => setProg(e.target.value)}><option value="">All programmes</option>{PROGRAMMES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div></div>
       {days.map(([d, list]) => { const dt = new Date(d + 'T00:00:00'); return (
         <section key={d} className="day"><h2><span>{dt.getDate()}</span>{dt.toLocaleDateString('en-GB', { weekday: 'long' })}</h2>
-          <ul>{list.map(({ a, v }) => <li key={v.id}><Link to={'/events/' + a.id}><span className="t">{v.time || 'Time to be announced'}</span><span><b>{a.title}</b><small>{bandText(a)}</small></span><small>{venueName(v)}</small></Link></li>)}</ul></section>); })}
+          <ul>{list.map(({ a, v }) => <li key={v.id}><Link to={'/events/' + a.id}><span className="t">{v.time || 'Time to be announced'}</span><span><b>{a.title}</b><small>{bandText(a)}</small></span><small>{venueName(v)}</small><b className="price">{feeText(a)}</b></Link></li>)}</ul></section>); })}
       {!days.length && <div className="empty"><h2>Nothing scheduled</h2><p>Try another month, city or programme.</p></div>}
     </div>
     </>
