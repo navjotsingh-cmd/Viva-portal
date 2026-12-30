@@ -3,6 +3,7 @@ import Combo from '../components/Combo.jsx';
 import { entryText, feeText } from '../components/Card.jsx';
 import { MDM, RELAY, RELAYS, VARIANT_SLOTS } from '../data/config.js';
 import { MODES, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
+import { exclusionsOf, highlightsOf, inclusionsOf, termsOf } from '../data/details.js';
 import { Link, go, useStore } from '../store.jsx';
 import { anyoneCanRegister, bornAfter, bornBefore, bornText, canUserRegister, fmt, inr, mapsUrl, rolesText } from '../utils/helpers.js';
 import { ROLES } from '../auth/roles.js';
@@ -83,6 +84,7 @@ export default function Activity({ a, params }) {
           <h2 className="lbl">Variants<i>*</i></h2>
           {!venue ? <p className="dashed">Select a venue above to see the variants available there.</p> : <>
             {miss === 'variants' && <p className="err" role="alert">Select at least one variant to continue.</p>}
+            {!free.length && <p className="dashed">Every variant at this venue is sold out.{a.venues.length > 1 && ' Select another venue.'}</p>}
             {free.length > 1 && <label className="check"><input type="checkbox" checked={chosen.length === free.length} onChange={(e) => apply(e.target.checked ? free : [])} /> Select all</label>}
             <ul className="vcards">{cards.map((c) => { const { v, r } = c, seat = seatsFor(a, venue, v, regs), born = v.age === 'A2-80' ? '' : bornText(bornAfter(a, v), bornBefore(a, v)); return (
               <li key={v.id + (r?.id || '')}><label className={'vcard' + (on(c) && !seat.soldOut ? ' on' : '') + (seat.soldOut ? ' off' : '')}>
@@ -109,15 +111,15 @@ export default function Activity({ a, params }) {
           {shut ? <p className="note">Registration at this venue has closed. Select another venue.</p> : !allowed ? <p className="note">Open to {roleList(a)} accounts only.</p> : !(venue && chosen.length) && <p className="note">Select a venue and at least one variant to register.</p>}
         </aside>
 
-        <div className="prose">
-          <h2>Overview</h2><p>{a.about}</p>
-          <h2>How to register</h2>
-          <ol><li>Select a venue and one or more variants, then Register.</li><li>Enter the school or academy details.</li><li>Enter the player details for each variant.</li><li>Review your entry and register.</li></ol>
-          {allowsDuo(a) && <p>A Parent can register a child alone, or select one variant and take part together with one child. A Student registers themselves.</p>}
-          <p>Open to VIBGYOR students and to students of every other school.</p>
-          {(a.format || a.rules.length > 0) && <h2>Format and rules</h2>}
-          {a.format && <p>{a.format}</p>}
-          {a.rules.length > 0 && <ul>{[...new Set(a.rules)].map((r) => <li key={r}>{r}</li>)}</ul>}
+        <div className="info">
+          <section><h2>About</h2><p>{a.about}</p></section>
+          {chosen.length === 0 && !(venue && !free.length) ? <p className="dashed">{venue ? 'Select a variant' : 'Select a venue and a variant'} to see the highlights, inclusions and exclusions, and terms &amp; conditions.</p> : <>
+            <section><h2>Highlights</h2><ul className="hl">{highlightsOf(a, entryText(a), bandText(a)).map((x) => <li key={x}>{x}</li>)}</ul></section>
+            <section><h2>Inclusions and exclusions</h2><div className="inex">
+              <div className="inc"><h3>Included</h3><ul>{inclusionsOf(a).map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <div className="exc"><h3>Not included</h3><ul>{exclusionsOf(a).map((x) => <li key={x}>{x}</li>)}</ul></div></div></section>
+            <section className="terms"><h2>Terms &amp; conditions</h2>{termsOf(a).map((g, n) => <div key={n}><h3>{g.head}</h3><ul>{g.items.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</section>
+          </>}
         </div>
       </div>
     </article>
