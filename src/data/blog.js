@@ -14,7 +14,7 @@ export const POSTS = [
   { id: 'how-registration-works', c: 'sports', title: 'How registration works, step by step', date: '2026-12-30', img: '/viva/hero-medal.webp', pos: '50% 20%', intro: 'What to keep ready, who registers a team and how early offers work.',
     body: ['Registration takes a few minutes if you have the details ready.',
       { h: 'Before you start' }, { l: ['The participant’s full name and date of birth.', 'Their ENR, G.R. or roll number.', 'The school’s name and address.'] },
-      { h: 'The steps' }, 'Open an activity and choose a venue and category. Add your school and contact details, then the people taking part. Check everything on the last screen and register. Your pass is saved in My Bookings.',
+      { h: 'The steps' }, 'Open an activity, select a venue and one or more variants, then Register. Enter the school or academy details, then the player details for each variant. Review everything on the last screen and register. Your pass is saved in My Bookings.',
       { h: 'Who registers a team?' }, 'School team sports are registered by a coach or teacher. Pairs, stage groups and solo activities can be registered from any Viva account.',
       { h: 'Registering early costs less' }, `${early.name} takes ${early.off}% off until ${early.until} days before registration closes. ${standard.name} takes ${standard.off}% off until ${standard.until} days before. After that the full fee applies. Each venue shows its own dates.`], to: ['View activities', '/events'] },
   { id: 'ready-for-event-day', c: 'stars', title: 'Getting ready for event day', date: '2026-12-30', img: '/viva/act-karate.webp', pos: '50% 20%', intro: 'A short checklist for the evening before and the morning itself.',

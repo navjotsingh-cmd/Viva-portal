@@ -84,7 +84,7 @@ function Page({ path }) {
   if (a === 'events' || a === 'register') {
     const act = activityById(id);
     if (!act) return <NotFound what="activity" />;
-    return a === 'events' ? <Activity key={id} a={act} /> : <Register key={id} a={act} params={url.searchParams} />;
+    return a === 'events' ? <Activity key={id} a={act} params={url.searchParams} /> : <Register key={id} a={act} params={url.searchParams} />;
   }
   const P = { schedule: Schedule, leaderboard: LeaderBoard, photos: Photos, videos: Videos, 'about-us': About, 'contact-us': Contact, 'my-bookings': Bookings }[a];
   return P ? <P /> : <NotFound what="page" />;

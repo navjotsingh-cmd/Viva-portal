@@ -91,8 +91,7 @@ export function startsAt(v) {
 export const nextEvent = (now = Date.now()) => ACTIVITIES.flatMap((a) => a.venues.map((v) => ({ a, v, at: startsAt(v) }))).filter((x) => x.at > now).sort((x, y) => x.at - y.at)[0];
 export const activityById = (id) => ACTIVITIES.find((a) => a.id === id);
 
-/* ---------- Flow per kind of activity ----------
- * scenes: order of the registration. 'choose' is shown when one person registers; coaches set it per participant. */
+/* ---------- Kind of activity: sets who may register and how it is described ---------- */
 function kindOf(e) {
   const s = MDM[e.sport];
   if (s.swim === 'relay') return 'relay';
@@ -103,18 +102,6 @@ function kindOf(e) {
   if (!s.individual) return s.min === 2 && s.max === 2 ? 'pair' : programmeOf(e.sport) === 'sports' || /junior-champs/.test(e.sport) ? 'squad' : 'troupe';
   return programmeOf(e.sport) === 'sports' ? 'player' : 'solo';
 }
-export const FLOWS = {
-  squad: { scenes: ['where', 'who', 'people', 'review'], person: 'player', people: 'Build your squad', where: 'Pick the ground', how: 'Pick a ground and age group, add your school, then fill the squad sheet position by position.' },
-  troupe: { scenes: ['who', 'where', 'people', 'review'], person: 'member', people: 'Assemble the troupe', where: 'Pick your stage', how: 'Add your school, pick a stage, then put the troupe together with a role for each member.' },
-  pair: { scenes: ['where', 'who', 'people', 'review'], person: 'partner', people: 'Name the two of you', where: 'Pick where you pair up', how: 'Pick a venue, add your school, then enter both partners.' },
-  relay: { scenes: ['where', 'who', 'people', 'review'], person: 'swimmer', people: 'Set the swim order', where: 'Pick the pool and relays', how: 'Pick the pool and the relays you are entering, then put four swimmers in order.' },
-  lanes: { scenes: ['where', 'choose', 'who', 'people', 'review'], person: 'participant', people: 'Who is racing?', where: 'Pick the venue', choose: 'Pick your races', how: 'Pick a venue, choose one or more races, then tell us who is racing.' },
-  combat: { scenes: ['where', 'choose', 'who', 'people', 'review'], person: 'athlete', people: 'Who is competing?', where: 'Pick the arena', choose: 'Find your weight range', how: 'Pick an arena and age group, find your weight range, then add the athlete.' },
-  apparatus: { scenes: ['where', 'choose', 'who', 'people', 'review'], person: 'gymnast', people: 'Who is performing?', where: 'Pick the arena', choose: 'Choose your apparatus', how: 'Pick an arena, choose an apparatus, then add the gymnast.' },
-  chess: { scenes: ['who', 'where', 'choose', 'people', 'review'], person: 'player', people: 'Who is at the board?', where: 'Pick the hall', choose: 'Enter your FIDE ranking', how: 'Add your school, pick the hall, and enter a FIDE ranking for each player.' },
-  player: { scenes: ['who', 'where', 'people', 'review'], person: 'player', people: 'Who is playing?', where: 'Pick the court', how: 'Add your school, pick a court and age group, then enter the player.' },
-  solo: { scenes: ['who', 'where', 'choose', 'people', 'review'], person: 'performer', people: 'Who is performing?', where: 'Pick your stage', choose: 'What are you bringing?', how: 'Tell us who is taking part, pick a stage, choose what you are bringing, then add the performer.' },
-};
 
 /* ---------- Eligibility: by age, by grade, or open to all ---------- */
 const bandType = (age) => (age === 'A2-80' ? 'all' : /^G/.test(age) ? 'grade' : 'age');

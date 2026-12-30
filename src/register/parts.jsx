@@ -1,84 +1,99 @@
-import { useState } from 'react';
-import { EVENT_SETS, MDM, STROKES, T_SHIRT_SIZES, catLabel, SWIM_EVENT } from '../data/config.js';
-import { Field } from '../components/Auth.jsx';
-import { bornAfter, bornBefore, digitsOnly, dobISO, fmt, inr, isoToDMY, withEnr, ymd } from '../utils/helpers.js';
+import { useEffect, useRef, useState } from 'react';
+import { EVENT_SETS, SWIM_EVENT, T_SHIRT_SIZES, catLabel } from '../data/config.js';
+import { Dialog } from '../components/Auth.jsx';
+import { bornAfter, bornBefore, dobISO, inr, isoToDMY, maskDob, rowFilled, rowVals, withEnr, ymd } from '../utils/helpers.js';
+import { rowFee } from '../utils/registration.js';
+import { downloadTemplate, readCsv } from './csv.js';
 
-/** A set of choices shown as tappable tiles (radio or checkbox). */
-export function Tiles({ legend, name, options, value, onChange, multi, error, optional, big }) {
-  const has = (v) => (multi ? value.includes(v) : value === v);
+/** A set of choices shown as tappable tiles. */
+export function Tiles({ legend, name, options, value, onChange }) {
   return (
-    <fieldset className={'f tiles' + (error ? ' bad' : '') + (big ? ' big' : '')}>
-      <legend>{legend}{optional && <em> (optional)</em>}</legend>
-      <div>{options.map(([v, l, sub]) => (
-        <label key={v} className={has(v) ? 'on' : ''}>
-          <input type={multi ? 'checkbox' : 'radio'} name={name} checked={has(v)} onChange={() => onChange(multi ? (has(v) ? value.filter((x) => x !== v) : [...value, v]) : v)} onClick={() => optional && !multi && has(v) && onChange('')} />
-          <b>{l}</b>{sub && <small>{sub}</small>}
-        </label>))}</div>
-      {error && <small className="err" role="alert">{error}</small>}
+    <fieldset className="f tiles"><legend>{legend}</legend>
+      <div>{options.map(([v, l, sub]) => <label key={v} className={value === v ? 'on' : ''}><input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} /><b>{l}</b>{sub && <small>{sub}</small>}</label>)}</div>
     </fieldset>
   );
 }
 
-/** What makes this activity's form its own: races, weight range, apparatus, FIDE ranking, role or act, stroke. */
-export function Special({ a, v, row, set, errs = {}, id, relay }) {
-  if (relay) return <Tiles legend="Stroke" name={id + 'st'} value={row.stroke} error={errs.stroke} options={(relay.id === 'free' ? ['Freestyle'] : STROKES).map((s) => [s, s])} onChange={(stroke) => set({ stroke })} />;
-  return (
-    <>
-      {v.eventSet && EVENT_SETS[v.eventSet].map((g, n) => (
-        <Tiles key={g.stroke} legend={g.stroke} name={id + g.stroke} multi value={row.events} error={n === 0 ? errs.event : ''} options={g.items.map((it) => [it.id, it.dist, inr(it.fee)])}
-          onChange={(events) => set({ events: EVENT_SETS[v.eventSet].flatMap((x) => x.items.map((i) => i.id)).filter((x) => events.includes(x)), evTypes: [] }, 'event')} />))}
-      {v.wsel && <Tiles legend="Weight range in kg" name={id + 'w'} value={row.weight} error={errs.weight} options={v.wsel.map((w) => [w, w])} onChange={(weight) => set({ weight })} />}
-      {v.cats && <Tiles legend="Category" name={id + 'c'} value={row.cat} error={errs.cat} options={v.cats.map((c) => [c, catLabel(c).split(' – ')[1], c])} onChange={(cat) => set({ cat })} />}
-      {v.fide && <Field label="FIDE ranking" id={id + 'fide'} error={errs.fide} hint="3 or 4 digits, for example 1450"><input id={id + 'fide'} inputMode="numeric" value={row.fide} onChange={(e) => set({ fide: digitsOnly(e.target.value, 4) })} /></Field>}
-      {v.evcats && <Tiles legend={MDM[a.sport].individual ? 'Category' : 'Role in the team'} name={id + 'ev'} value={row.evcat} error={errs.evcat} options={v.evcats.map((c) => [c, c])} onChange={(evcat) => set({ evcat })} />}
-    </>
-  );
-}
+/** What a participant is entered for, in a few words. */
 export const specialText = (row, relay) => (relay ? row.stroke : [row.events?.map((e) => SWIM_EVENT[e].short).join(', '), row.weight && row.weight + ' kg', row.cat, row.fide && 'FIDE ' + row.fide, row.evcat].filter(Boolean).join(', '));
 
-/** The details every activity asks of a participant, with the activity's own fields in between. */
-export function Person({ a, g, i, row, set, errs = {}, vibgyor, plain, title }) {
-  const { v, relay } = g, id = `p-${g.id}-${i}-`;
-  const now = ymd(new Date()), lo = bornAfter(a, v), hi = bornBefore(a, v);
-  const fixed = v.g === 'm' ? 'Male' : v.g === 'f' ? 'Female' : null;
-  const hint = lo && hi ? `Born between ${fmt(lo)} and ${fmt(hi)}` : lo ? `Born on or after ${fmt(lo)}` : hi ? `Born on or before ${fmt(hi)}` : '';
+/** Date of birth: type DD/MM/YYYY or use the calendar. */
+export function Dob({ id, label, value, onChange, min, max, bad }) {
+  const pick = useRef(null);
+  const open = () => { try { pick.current.showPicker(); } catch { pick.current.focus(); } };
   return (
-    <div className="person">
-      {title && <h3>{title}</h3>}
-      <div className="two">
-        <Field label={vibgyor ? 'ENR number' : 'G.R., ENR or roll number'} id={id + 'gr'} error={errs.gr} hint={row.hh ? 'Found in the school record' : vibgyor ? 'Fills in the name, date of birth and gender' : ''}><input id={id + 'gr'} value={row.gr} autoComplete="off" onChange={(e) => { const n = withEnr(row, e.target.value, vibgyor); set(n, ...(n.hh ? ['name', 'dob', 'gender'] : []), 'gr'); }} /></Field>
-        <Field label="Full name" id={id + 'name'} error={errs.name}><input id={id + 'name'} value={row.name} autoComplete="off" onChange={(e) => set({ name: e.target.value })} /></Field>
-        <Field label="Date of birth" id={id + 'dob'} error={errs.dob} hint={hint}><input id={id + 'dob'} type="date" max={now} value={dobISO(row.dob)} onChange={(e) => set({ dob: e.target.value ? isoToDMY(e.target.value) : '' })} /></Field>
-        {fixed ? <div className="f"><label>Gender</label><p className="fixed">{fixed}</p></div>
-          : <Tiles legend="Gender" name={id + 'g'} value={row.gender} error={errs.gender} options={[['Male', 'Male'], ['Female', 'Female']]} onChange={(gender) => set({ gender })} />}
-      </div>
-      {!plain && <Special a={a} v={v} row={row} set={set} errs={errs} id={id} relay={relay} />}
-      <Tiles legend="T-shirt size" name={id + 't'} optional value={row.tshirt} options={T_SHIRT_SIZES.map((s) => [s, s])} onChange={(tshirt) => set({ tshirt })} />
-    </div>
+    <span className="dob"><input id={id} className={bad ? 'bad' : undefined} placeholder="DD/MM/YYYY" inputMode="numeric" maxLength={10} aria-label={label} aria-invalid={!!bad} value={value} onChange={(e) => onChange(e.nativeEvent.inputType?.startsWith('delete') ? e.target.value : maskDob(e.target.value))} />
+      <button type="button" aria-label={'Open calendar: ' + label} onClick={open}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="3.500" y="5" width="17" height="15" rx="2" /><path d="M3.500 10h17M8 3v4M16 3v4" /></svg></button>
+      <input ref={pick} type="date" tabIndex={-1} aria-hidden="true" min={min || undefined} max={max} value={dobISO(value)} onChange={(e) => e.target.value && onChange(isoToDMY(e.target.value))} /></span>
   );
 }
 
-/** Roster board: numbered places to fill, one editor below. */
-export function Roster({ a, g, word, min, canAdd, errs, setRow, addRow, removeRow, check, vibgyor, sel, setSel }) {
-  const i = Math.min(sel, g.rows.length - 1), row = g.rows[i];
-  const [said, setSaid] = useState('');
-  const save = () => {
-    if (!check(g, i)) { setSaid(''); return; }
-    setSaid(`${row.name} saved.`);
-    const next = g.rows.findIndex((r, n) => n > i && !r.name.trim());
-    if (next >= 0) setSel(next);
-  };
+/** Events for one player: a button with the choices made, opening a list of tick boxes. */
+function Events({ id, label, set, value, onChange, bad }) {
+  const [pos, setPos] = useState(null);
+  const box = useRef(null), btn = useRef(null);
+  const place = () => { const r = btn.current.getBoundingClientRect(), up = window.innerHeight - r.bottom < 380 && r.top > 380; return { left: Math.max(8, Math.min(r.left, document.documentElement.clientWidth - 258)), ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) }; };
+  useEffect(() => {
+    if (!pos) return;
+    const follow = (e) => { if (!(e.target instanceof Element && box.current?.contains(e.target))) setPos(place()); };
+    const away = (e) => { if (!box.current?.contains(e.target)) setPos(null); };
+    const esc = (e) => { if (e.key === 'Escape') { setPos(null); btn.current?.focus(); } };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc); window.addEventListener('scroll', follow, true); window.addEventListener('resize', follow);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', follow, true); window.removeEventListener('resize', follow); };
+  }, [!pos]);
+  const toggle = () => setPos(pos ? null : place());
+  const all = EVENT_SETS[set].flatMap((g) => g.items.map((i) => i.id));
   return (
-    <>
-      <ol className="board">{g.rows.map((r, n) => (
-        <li key={n}><button type="button" className={(n === i ? 'sel ' : '') + (r.name.trim() ? 'full ' : '') + (n < min ? 'need ' : '') + (Object.keys(errs).some((k) => k.startsWith(n + ':')) ? 'bad' : '')} aria-pressed={n === i} onClick={() => setSel(n)}>
-          <i>{n + 1}</i><b>{r.name.trim() || `Add ${word}`}</b><small>{specialText(r, g.relay) || (n < min ? 'Required' : 'Optional')}</small></button></li>))}
-        {canAdd && <li><button type="button" className="plus" onClick={addRow}>Add another {word}</button></li>}
-      </ol>
-      <div className="editor">
-        <Person key={g.id + i} a={a} g={g} i={i} row={row} vibgyor={vibgyor} title={`${word[0].toUpperCase() + word.slice(1)} ${i + 1}`} set={(p, ...c) => { setSaid(''); setRow(g, i, p, ...c); }} errs={Object.fromEntries(Object.entries(errs).filter(([k]) => k.startsWith(i + ':')).map(([k, m]) => [k.split(':')[1], m]))} />
-        <div className="row"><button type="button" className="btn ink" onClick={save}>Save {word}</button>{canAdd && g.rows.length > 1 && <button type="button" className="text" onClick={() => removeRow(g, i)}>Remove</button>}<span role="status">{said}</span></div>
-      </div>
-    </>
+    <span className="multi" ref={box}>
+      <button type="button" id={id} ref={btn} className={bad ? 'bad' : undefined} aria-expanded={!!pos} aria-label={`${label}${value.length ? `, ${value.length} selected` : ''}`} onClick={toggle}>{value.length ? SWIM_EVENT[value[0]].short + (value.length > 1 ? ` +${value.length - 1}` : '') : 'Select events'}</button>
+      {pos && <span className="multi-list" role="group" aria-label={label} style={pos}>{EVENT_SETS[set].map((g) => <span key={g.stroke}><b>{g.stroke}</b>{g.items.map((it) => <label key={it.id}><input type="checkbox" checked={value.includes(it.id)} onChange={() => onChange(all.filter((x) => (x === it.id ? !value.includes(x) : value.includes(x))))} /> {it.dist}<small>{inr(it.fee)}</small></label>)}</span>)}</span>}
+    </span>
+  );
+}
+
+/** The player table: Sr. No., G.R. / ENR / Roll No., name, date of birth, gender, the activity's own columns, add-on. On phones each row is a card. */
+export function Players({ a, v, rows, bad, pre, word = 'Player', need, vibgyor, relay, onRow, onRemove }) {
+  const now = ymd(new Date()), lo = bornAfter(a, v), hi = bornBefore(a, v), max = hi && hi < now ? hi : now;
+  const fixed = v.g === 'm' ? 'Male' : v.g === 'f' ? 'Female' : '', priced = v.cats || v.fide || v.eventSet;
+  const req = <i>*</i>;
+  const head = ['Sr. No.', <>G.R. / ENR / Roll No.{req}</>, <>Full Name{req}</>, <>Date of Birth{req}</>, <>Gender{req}</>, ...(v.wsel ? [<>Weight (kg){req}</>] : []), ...(v.cats ? [<>Category{req}</>] : []), ...(v.fide ? [<>FIDE Ranking{req}</>] : []), ...(v.eventSet ? [<>Events{req}</>] : []), ...(relay ? [<>Event category{req}</>] : v.evcats ? [<>Event category{req}</>] : []), ...(priced && !relay ? ['Fee'] : []), <>Add-on<small>T-shirt size (optional)</small></>];
+  return (
+    <div className="ptable"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}{onRemove && <th><span className="vh">Remove</span></th>}</tr></thead>
+      <tbody>{rows.map((row, i) => {
+        const who = `${word} ${i + 1}`, id = (k) => `${pre}-${i}-${k}`, b = (k) => !!bad[`${i}:${k}`];
+        const p = (k, label, extra) => ({ id: id(k), 'aria-label': `${who} ${label}`, 'aria-invalid': b(k), className: b(k) ? 'bad' : undefined, value: row[k] || '', onChange: (e) => onRow(i, { [k]: extra ? extra(e.target.value) : e.target.value }, [k]) });
+        const pick = (k, label, list, name = (x) => x) => <select {...p(k, label)}><option value="">Select</option>{list.map((x) => <option key={x} value={x}>{name(x)}</option>)}</select>;
+        const wrong = row.hh && fixed && row.hh.gender !== fixed;
+        return (
+          <tr key={i} className={i < need ? 'need' : undefined}>
+            <td className="sr"><span>{word} </span>{i + 1}</td>
+            <td data-l="G.R. / ENR / Roll No.*"><input {...p('gr', 'G.R., ENR or roll number')} placeholder={vibgyor ? 'ENR No.' : 'G.R. / ENR / Roll No.'} autoComplete="off" onChange={(e) => { const n = withEnr(row, e.target.value, vibgyor); onRow(i, n, n.hh ? ['gr', 'name', 'dob', 'gender'] : ['gr']); }} />{row.hh && <small className={wrong ? 'err' : 'ok'}>{wrong ? `School record says ${row.hh.gender}` : 'Found in the school record'}</small>}</td>
+            <td data-l="Full Name*"><input {...p('name', 'full name')} placeholder="Full name" autoComplete="off" /></td>
+            <td data-l="Date of Birth*"><Dob id={id('dob')} label={`${who} date of birth`} value={row.dob} bad={b('dob')} min={lo} max={max} onChange={(dob) => onRow(i, { dob }, ['dob'])} /></td>
+            <td data-l="Gender*">{fixed ? <input value={fixed} readOnly aria-label={`${who} gender, set by the variant`} /> : pick('gender', 'gender', relay ? ['Male', 'Female'] : ['Male', 'Female', 'Other'])}</td>
+            {v.wsel && <td data-l="Weight (kg)*">{pick('weight', 'weight', v.wsel, (x) => x + ' kg')}</td>}
+            {v.cats && <td data-l="Category*">{pick('cat', 'category', v.cats, catLabel)}</td>}
+            {v.fide && <td data-l="FIDE Ranking*"><input {...p('fide', 'FIDE ranking', (x) => x.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="e.g. 1450" /></td>}
+            {v.eventSet && <td data-l="Events*"><Events id={id('event')} label={`${who} events`} set={v.eventSet} value={row.events} bad={b('event')} onChange={(events) => onRow(i, { events, evTypes: EVENT_SETS[v.eventSet].filter((g) => g.items.some((x) => events.includes(x.id))).map((g) => g.stroke) }, ['event'])} /></td>}
+            {relay ? <td data-l="Event category*"><input id={id('stroke')} value={row.stroke} readOnly aria-label={`${who} event category, set by the relay`} /></td> : v.evcats && <td data-l="Event category*">{pick('evcat', 'event category', v.evcats)}</td>}
+            {priced && !relay && <td data-l="Fee" className="num">{v.eventSet ? (row.events.length ? inr(rowFee(row)) : '–') : rowFilled(rowVals(v, row)) ? inr(v.fee) : '–'}</td>}
+            <td data-l="T-shirt size (optional)"><select {...p('tshirt', 'T-shirt size, optional')}><option value="">Size</option>{T_SHIRT_SIZES.map((x) => <option key={x}>{x}</option>)}</select></td>
+            {onRemove && <td className="rm">{i > 0 && <button type="button" aria-label={`Remove ${who.toLowerCase()}`} onClick={() => onRemove(i)}>×</button>}</td>}
+          </tr>);
+      })}</tbody></table></div>
+  );
+}
+
+/** Bulk upload: download the template, fill it in, upload it. */
+export function Bulk({ a, v, max, name, onRows, onClose }) {
+  const [err, setErr] = useState('');
+  const take = async (file) => { if (!file) return; const r = await readCsv(file, a, v); if (r.error) return setErr(r.error); onRows(r.rows, r.msg); onClose(); };
+  return (
+    <Dialog title="Bulk upload players" onClose={onClose}>
+      <p>{name}, {max ? `up to ${max} players` : 'any number of players'}. Uploading replaces the rows already entered.</p>
+      <ol className="steps"><li><b>Download the template</b><p>Fill in one row per player. Write dates of birth as DD/MM/YYYY.</p><button type="button" className="btn line small" onClick={() => downloadTemplate(a, v)}>Download template</button></li>
+        <li><b>Upload your file</b><p>Already have the file? Upload it directly.</p><label className="btn go small up">Choose CSV file<input type="file" accept=".csv,text/csv" onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; take(f); }} /></label></li></ol>
+      {err && <p className="err" role="alert">{err}</p>}
+    </Dialog>
   );
 }

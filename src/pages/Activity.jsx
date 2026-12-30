@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import Combo from '../components/Combo.jsx';
 import { entryText, feeText } from '../components/Card.jsx';
-import { MODES, FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
+import { MDM, RELAY, RELAYS, VARIANT_SLOTS } from '../data/config.js';
+import { MODES, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
 import { Link, go, useStore } from '../store.jsx';
-import { anyoneCanRegister, canUserRegister, fmt, rolesText } from '../utils/helpers.js';
+import { anyoneCanRegister, bornAfter, bornBefore, bornText, canUserRegister, fmt, inr, mapsUrl, rolesText } from '../utils/helpers.js';
 import { ROLES } from '../auth/roles.js';
 
 export const dates = (v) => (v.start === v.end ? fmt(v.start) : `${fmt(v.start)} to ${fmt(v.end)}`);
@@ -12,15 +14,53 @@ export const catName = (a, v) => {
   return [g, a.sport === 'mdm-look-alike' ? 'All ages' : age].filter(Boolean).join(', ');
 };
 const roleList = (a) => anyoneCanRegister(a) ? 'Any Viva account' : rolesText(a).replaceAll(' / ', ', ');
+const isRelay = (a) => MDM[a.sport].swim === 'relay';
 
-export default function Activity({ a }) {
+/** The venue and variants chosen on this page travel in the address: ?venue=…&v=id,id (relays: &r=id.relay,id.relay). */
+export function readChoice(a, params) {
+  const venue = a.venues.find((v) => v.id === params.get('venue')) || (a.venues.length === 1 ? a.venues[0] : null);
+  const relays = {};
+  (params.get('r') || '').split(',').forEach((x) => { const [v, r] = x.split('.'); if (RELAY[r] && venue?.variantIds.includes(v)) relays[v] = [...(relays[v] || []), r]; });
+  const asked = isRelay(a) ? Object.keys(relays) : (params.get('v') || '').split(',');
+  return { venue, relays, ids: a.variants.map((v) => v.id).filter((id) => asked.includes(id) && venue?.variantIds.includes(id)) };
+}
+export const choiceQuery = (venue, ids, relays) => `?venue=${venue.id}&v=${ids.join(',')}${Object.keys(relays || {}).length ? '&r=' + ids.flatMap((id) => (relays[id] || []).map((r) => `${id}.${r}`)).join(',') : ''}`;
+
+export default function Activity({ a, params }) {
   const { user, regs, openAuth } = useStore();
-  const p = PROGRAMME[a.programme], flow = FLOWS[a.kind];
-  const [city, setCity] = useState('');
-  const cities = [...new Set(a.venues.map((v) => v.city.split(',')[0]))];
-  const venues = a.venues.filter((v) => !city || v.city.startsWith(city));
+  const s = MDM[a.sport], p = PROGRAMME[a.programme], relay = isRelay(a);
+  const [first] = useState(() => readChoice(a, params));
+  const [venue, setVenue] = useState(first.venue);
+  const [ids, setIds] = useState(first.ids);         // ticked variants
+  const [relays, setRelays] = useState(first.relays); // relays ticked per variant
+  const [miss, setMiss] = useState('');               // 'venue' | 'variants'
+  const pickBox = useRef(null);
   const allowed = !user || canUserRegister(a, user);
-  const start = (q = '') => { const to = `/register/${a.id}${q}`; if (user) go(to); else openAuth((u) => canUserRegister(a, u) && go(to)); };
+
+  /* One card per variant, or per variant and relay. */
+  const cards = venue ? a.variants.filter((v) => venue.variantIds.includes(v.id)).flatMap((v) => (relay ? RELAYS.map((r) => ({ v, r })) : [{ v }])) : [];
+  const on = ({ v, r }) => (r ? (relays[v.id] || []).includes(r.id) : ids.includes(v.id));
+  const out = ({ v }) => seatsFor(a, venue, v, regs).soldOut;
+  const apply = (list) => {
+    const n = {}; list.forEach(({ v, r }) => { n[v.id] = [...(n[v.id] || []), ...(r ? [r.id] : [])]; });
+    setIds(a.variants.map((v) => v.id).filter((id) => n[id])); setRelays(relay ? n : {}); setMiss('');
+  };
+  const chosen = venue ? cards.filter((c) => on(c) && !out(c)) : [], free = venue ? cards.filter((c) => !out(c)) : [];
+  const toggle = (c) => apply(cards.filter((x) => (x === c ? !on(c) : on(x)) && !out(x)));
+  const setPlace = (id) => { const v = a.venues.find((x) => x.id === id); setVenue(v); setIds((l) => l.filter((x) => v.variantIds.includes(x))); setRelays((l) => Object.fromEntries(Object.entries(l).filter(([k]) => v.variantIds.includes(k)))); setMiss(''); };
+
+  const fee = ({ v, r }) => (r ? r.fee : v.fee), lots = !!v0(a).eventSet;
+  const closes = venue && offerFor(venue), shut = venue && !closes, unit = a.kind === 'pair' ? 'pair' : 'team';
+  const register = () => {
+    if (shut) return pickBox.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const m = !venue ? 'venue' : !chosen.length ? 'variants' : '';
+    setMiss(m);
+    if (m) { pickBox.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (m === 'venue') document.getElementById('venue')?.focus({ preventScroll: true }); return; }
+    const to = `/register/${a.id}` + choiceQuery(venue, a.variants.map((v) => v.id).filter((id) => chosen.some((c) => c.v.id === id)), relays);
+    if (user) go(to); else openAuth((u) => canUserRegister(a, u) && go(to));
+  };
+  const total = !s.individual && chosen.length ? chosen.reduce((n, c) => n + fee(c), 0) : 0;
+
   return (
     <article className="page act">
       <header className="act-head"><div className="wrap">
@@ -28,36 +68,62 @@ export default function Activity({ a }) {
           <Link to={'/events?programme=' + p.id} className="crumb">{p.name}</Link>
           <h1>{a.title}</h1>
           <dl className="facts"><div><dt>Who can enter</dt><dd>{bandText(a)}</dd></div><div><dt>Event type</dt><dd>{MODES[a.mode]}</dd></div><div><dt>Entry</dt><dd>{entryText(a)}</dd></div><div><dt>Registration fee</dt><dd>{feeText(a)}</dd></div><div><dt>Who can register</dt><dd>{roleList(a)}</dd></div></dl>
-          {allowed ? <button type="button" className="btn go big" onClick={() => start()}>Register</button>
+          {allowed ? <button type="button" className="btn go big" onClick={register}>Register</button>
             : <p className="note">You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {roleList(a)} accounts. <button type="button" className="text" onClick={() => openAuth()}>Switch account</button></p>}
         </div>
         <img src={pictureOf(a)} alt="" width="960" height="640" />
       </div></header>
+
       <div className="wrap act-body">
-        <div className="prose">
-          <p className="lead">{a.about}</p>
-          <h2>How registration works</h2><p>{flow.how}</p>
-          {allowsDuo(a) && <p>A Parent can register a child alone, or take part together with one child. A Student registers themselves.</p>}
-          <p>Open to VIBGYOR students and to students of every other school.</p>
-          {a.format && <><h2>Format</h2><p>{a.format}</p></>}
-          {a.rules.length > 0 && <><h2>Rules</h2><ul>{[...new Set(a.rules)].map((r) => <li key={r}>{r}</li>)}</ul></>}
-        </div>
-        <section className="venues" aria-labelledby="ven">
-          <h2 id="ven">Dates and venues</h2>
-          {cities.length > 1 && <label className="inline">City <select value={city} onChange={(e) => setCity(e.target.value)}><option value="">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>}
-          {venues.map((v) => { const o = offerFor(v); return (
-            <details key={v.id} open={venues.length === 1}>
-              <summary><span><b>{venueName(v)}</b><small>{v.city}</small></span><span className="when">{dates(v)}{v.time && <small>{v.time}</small>}</span></summary>
-              <Birds venue={v} />
-              <ul className="cats">{a.variants.filter((x) => v.variantIds.includes(x.id)).map((x) => { const s = seatsFor(a, v, x, regs); return (
-                <li key={x.id}><span><b>{catName(a, x)}</b><small>{feeText(a, x)}</small></span><Seats s={s} />
-                  {allowed && o && <button type="button" className="btn line small" disabled={s.soldOut} aria-label={`Register for ${catName(a, x)} at ${venueName(v)}`} onClick={() => start(`?venue=${v.id}&cat=${x.id}`)}>Register</button>}</li>); })}</ul>
-            </details>); })}
+        <section className="choose" ref={pickBox} aria-label="Venue and variants">
+          <label className="lbl" htmlFor="venue">Venue<i>*</i></label>
+          <Combo id="venue" value={venue?.id} options={a.venues.map((v) => ({ id: v.id, label: venueName(v), find: v.city + ' ' + v.address }))} onPick={setPlace} placeholder="Search & Select Venue" none="No venues match" invalid={miss === 'venue'} />
+          {miss === 'venue' && <p className="err" role="alert">Select a venue to continue.</p>}
+          {venue && <Birds venue={venue} />}
+          <h2 className="lbl">Variants<i>*</i></h2>
+          {!venue ? <p className="dashed">Select a venue above to see the variants available there.</p> : <>
+            {miss === 'variants' && <p className="err" role="alert">Select at least one variant to continue.</p>}
+            {free.length > 1 && <label className="check"><input type="checkbox" checked={chosen.length === free.length} onChange={(e) => apply(e.target.checked ? free : [])} /> Select all</label>}
+            <ul className="vcards">{cards.map((c) => { const { v, r } = c, seat = seatsFor(a, venue, v, regs), born = v.age === 'A2-80' ? '' : bornText(bornAfter(a, v), bornBefore(a, v)); return (
+              <li key={v.id + (r?.id || '')}><label className={'vcard' + (on(c) && !seat.soldOut ? ' on' : '') + (seat.soldOut ? ' off' : '')}>
+                <span className="vtop"><input type="checkbox" checked={on(c) && !seat.soldOut} disabled={seat.soldOut} onChange={() => toggle(c)} /><span><b>{r?.label || VARIANT_SLOTS[a.sport]?.[v.id] || s.label}</b><em className={'g-' + v.g}>{catName(a, v).replace(', ', ' · ')}</em></span></span>
+                {born && <small>Born {born.replace(/^On/, 'on')}</small>}
+                <Seats s={seat} />
+                <span className="vfoot"><small>{entryText(a)}</small><strong>{r ? inr(r.fee) + ' a team' : feeText(a, v)}</strong></span>
+              </label></li>); })}</ul></>}
         </section>
+
+        <aside className="sum" aria-label="Your selection">
+          <h2>{a.title}</h2>
+          <dl>
+            <div><dt>Event date</dt><dd>{venue ? dates(venue) : dates(a)}{venue?.time && <small>{venue.time}</small>}</dd></div>
+            {venue ? <>
+              <div><dt>Registration closes</dt><dd>{fmt(venue.regBefore)}</dd></div>
+              <div><dt>Venue</dt><dd>{venueName(venue)}<small>{venue.address}</small>{venue.name !== 'TBD' && !/announced/i.test(venue.name) && <a href={mapsUrl(venue.address)} target="_blank" rel="noreferrer">Get directions</a>}</dd></div>
+            </> : <div><dt>Venue</dt><dd>Held at {a.venues.length} venues</dd></div>}
+          </dl>
+          {chosen.length > 0 && <ul className="lines">{chosen.map((c) => <li key={c.v.id + (c.r?.id || '')}><span>{catName(a, c.v)}{c.r && `, ${c.r.label}`}</span><b>{c.r ? inr(c.r.fee) + ' a team' : feeText(a, c.v)}</b></li>)}</ul>}
+          <p className="sum-fee">{total ? <><b>{inr(total)}</b> for {chosen.length} {unit}{chosen.length === 1 ? '' : 's'}</> : <><b>{inr(chosen.length && !lots ? Math.min(...chosen.map(fee)) : a.minFee)}</b> {s.individual ? `per ${lots ? 'event' : 'player'}` : `per ${unit}`} onwards</>}</p>
+          {closes?.off > 0 && <p className="note">{closes.name}: {offerText(closes)}. Taken off when you register.</p>}
+          <button type="button" className="btn go big" disabled={!allowed || shut} onClick={register}>Register</button>
+          {shut ? <p className="note">Registration at this venue has closed. Select another venue.</p> : !allowed ? <p className="note">Open to {roleList(a)} accounts only.</p> : !(venue && chosen.length) && <p className="note">Select a venue and at least one variant to register.</p>}
+        </aside>
+
+        <div className="prose">
+          <h2>Overview</h2><p>{a.about}</p>
+          <h2>How to register</h2>
+          <ol><li>Select a venue and one or more variants, then Register.</li><li>Enter the school or academy details.</li><li>Enter the player details for each variant.</li><li>Review your entry and register.</li></ol>
+          {allowsDuo(a) && <p>A Parent can register a child alone, or select one variant and take part together with one child. A Student registers themselves.</p>}
+          <p>Open to VIBGYOR students and to students of every other school.</p>
+          {(a.format || a.rules.length > 0) && <h2>Format and rules</h2>}
+          {a.format && <p>{a.format}</p>}
+          {a.rules.length > 0 && <ul>{[...new Set(a.rules)].map((r) => <li key={r}>{r}</li>)}</ul>}
+        </div>
       </div>
     </article>
   );
 }
+const v0 = (a) => a.variants[0];
 
 export const Seats = ({ s }) => <span className={'seats' + (s.soldOut ? ' out' : s.live ? ' low' : '')}>{s.text}</span>;
 

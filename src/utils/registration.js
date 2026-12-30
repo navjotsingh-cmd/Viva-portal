@@ -16,7 +16,7 @@ export const COACH_FIELDS = [['name', 'name'], ['email', 'email'], ['phone', 'ph
  * Swimming relay picks its relays under the variants on the detail page (no Relays step). Event sports (swimming, skating) pick each player's event
  * in the player table, so they have no separate Events step.
  */
-const STEP_LABELS = { school: 'School details', events: 'Events', relays: 'Relays', players: 'Player details', review: 'Review & pay' };
+const STEP_LABELS = { school: 'School details', events: 'Events', relays: 'Relays', players: 'Player details', review: 'Review & register' };
 export function stepsFor(ev) {
   const swim = MDM[ev.sport].swim;
   // Swimming relay: relays are chosen under the variants on the detail page, so every activity has 3 steps.

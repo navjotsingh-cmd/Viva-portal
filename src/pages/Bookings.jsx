@@ -4,18 +4,18 @@ import { Banner } from '../components/Motion.jsx';
 import { Link, useStore } from '../store.jsx';
 import { fmt, inr } from '../utils/helpers.js';
 
-export function Pass({ r, live }) {
+export function Pass({ r }) {
   const a = activityById(r.eventId), p = PROGRAMME[a.programme];
   return (
-    <article className={'pass' + (live ? ' live' : '')}>
-      <div className="stub"><ActivityIcon sport={a.sport} size={56} /><b>{r.id || 'Your pass'}</b><small>{live ? 'Not registered yet' : 'Confirmed'}</small></div>
+    <article className="pass">
+      <div className="stub"><ActivityIcon sport={a.sport} size={56} /><b>{r.id}</b><small>Confirmed</small></div>
       <div className="pass-main">
         <small>{p.name}</small><h3>{a.title}</h3>
         <dl>
           <div><dt>When</dt><dd>{r.when || '–'}</dd></div><div><dt>Where</dt><dd>{r.venueName || '–'}</dd></div>
           <div><dt>Category</dt><dd>{r.categories?.join('; ') || '–'}</dd></div><div><dt>School</dt><dd>{r.schoolName || '–'}</dd></div>
           {r.fee != null && <div><dt>Fee</dt><dd>{inr(r.fee)}{r.offer?.off ? ` with ${r.offer.name}, ${r.offer.off}% off` : ''}</dd></div>}
-          {!live && <div><dt>Registered on</dt><dd>{fmt(r.bookedOn)}</dd></div>}
+          <div><dt>Registered on</dt><dd>{fmt(r.bookedOn)}</dd></div>
         </dl>
         {r.people?.length > 0 && <details open={r.people.length <= 4}><summary>{r.people.length} taking part</summary><ul>{r.people.map((x, i) => <li key={i}><b>{x.name}</b>{x.detail && <small>{x.detail}</small>}</li>)}</ul></details>}
       </div>

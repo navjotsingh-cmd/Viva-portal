@@ -126,12 +126,14 @@ export function checkPlayer(o, { ev, venue, v, school, vibgyor = false, draft = 
   return e;
 }
 
-/** Team-level rule: Mixed doubles (team of 2, Mixed) need one boy and one girl. Returns a message or null. */
+/** Pairs that may be any two people: a grandparent and grandchild, and twins. */
+const ANY_PAIR = ['mdm-look-alike', 'mdm-double-trouble'];
+/** Team-level rule: a mixed pair needs one male and one female. Returns a message or null. */
 export function checkTeam(ev, v, players) {
   const s = MDM[ev.sport];
-  if (v.g !== 'x' || s.individual || s.swim || s.min !== 2 || s.max !== 2 || players.length !== 2) return null;
+  if (v.g !== 'x' || ANY_PAIR.includes(ev.sport) || s.individual || s.swim || s.min !== 2 || s.max !== 2 || players.length !== 2) return null;
   const gs = players.map((p) => p.gender);
-  return gs.includes('Male') && gs.includes('Female') ? null : 'Mixed doubles need one boy and one girl.';
+  return gs.includes('Male') && gs.includes('Female') ? null : 'A mixed pair needs one male and one female.';
 }
 
 /**
