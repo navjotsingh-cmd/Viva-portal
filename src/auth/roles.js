@@ -15,8 +15,9 @@ export const REGISTER_ROLES = ['coach', 'teacher', 'schoolAdmin'];
 export const FAMILY_ROLES = ['parent', 'student'];
 
 /* Tournament registration by category (see accessOf in utils/helpers.js). */
-/* Every account type may register for every activity, solo, pair or team. Shorten a list to limit that kind of activity. */
-export const TEAM_ROLES = Object.keys(ROLES); // Pairs, groups and team sports
+/* School team sports are entered by a coach or teacher. Everything else is open to every account type. */
+export const SCHOOL_TEAM_ROLES = ['coach', 'teacher']; // Team sports and relays, except open tournaments
+export const TEAM_ROLES = Object.keys(ROLES); // Pairs and stage or quiz groups
 export const OPEN_TEAM_ROLES = Object.keys(ROLES); // Team sports marked open
 export const INDIVIDUAL_ROLES = Object.keys(ROLES); // Individual activities
 export const SINGLE_ENTRY_ROLES = ['parent', 'student', 'individual']; // one player per individual-sport registration

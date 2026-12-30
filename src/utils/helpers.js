@@ -1,5 +1,5 @@
 import { AGE_GROUPS, EVENT_SETS, GENDERS, HUBBLEHOX, MDM, SCHOOLS, SWIM_EVENT, T_SHIRT_SIZES, catLabel } from '../data/config.js';
-import { INDIVIDUAL_ROLES, OPEN_TEAM_ROLES, ROLES, SINGLE_ENTRY_ROLES, TEAM_ROLES } from '../auth/roles.js';
+import { INDIVIDUAL_ROLES, OPEN_TEAM_ROLES, ROLES, SINGLE_ENTRY_ROLES, SCHOOL_TEAM_ROLES, TEAM_ROLES } from '../auth/roles.js';
 
 export const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 export const fmtShort = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -219,6 +219,9 @@ export const isIndividual = (ev) => !!MDM[ev.sport].individual;
 /** Registration category: 'team' (team sports), 'individual' (individual sports) or 'open' (open team tournament, ev.open). */
 export const accessOf = (ev) => (ev.open ? 'open' : isIndividual(ev) ? 'individual' : 'team');
 
+/** School team sport: a full squad or a relay (ev.kind, set in data/viva.js), unless the tournament is open. */
+export const isSchoolTeam = (ev) => accessOf(ev) === 'team' && (ev.kind === 'squad' || ev.kind === 'relay');
+
 /** Open tournament: a team-sport event that is not limited to school teams. */
 export const openToAll = (ev) => accessOf(ev) === 'open';
 
@@ -232,11 +235,12 @@ export function priceUnit(ev) {
 export const gLabel = (ev, g) => (MDM[ev.sport].swim === 'relay' && g === 'x' ? 'Mixed' : GENDERS[g].label);
 
 /**
- * Roles that may register for this event. The lists are in auth/roles.js; at present every account type may register for everything.
+ * Roles that may register for this event. The lists are in auth/roles.js: school team sports are for
+ * coaches and teachers, everything else is open to every account type.
  */
 export function allowedRoles(ev) {
   const a = accessOf(ev);
-  return [...(a === 'open' ? OPEN_TEAM_ROLES : a === 'individual' ? INDIVIDUAL_ROLES : TEAM_ROLES)];
+  return [...(a === 'open' ? OPEN_TEAM_ROLES : a === 'individual' ? INDIVIDUAL_ROLES : isSchoolTeam(ev) ? SCHOOL_TEAM_ROLES : TEAM_ROLES)];
 }
 export const canUserRegister = (ev, user) => !!user && (!allowedRoles(ev) || allowedRoles(ev).includes(user.role));
 

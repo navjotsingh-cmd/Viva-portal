@@ -5,7 +5,7 @@ import { MDM_BANDS, MDM_EVENTS, MDM_INFO, MDM_SPORTS, MDM_STYLE } from './mdmAct
 
 /*
  * Who can register (see accessOf in utils/helpers.js):
- *   Every account type may register for every activity (lists in auth/roles.js).
+ *   School team sports: Coach / Teacher. Everything else: every account type (lists in auth/roles.js).
  *   Team sports (no `individual`)        – team (multi-player) entries, whoever registers.
  *   Individual sports (`individual: true`) – all users; Parent / Student / Individual one player per registration.
  * Event sports (swim: 'individual', eventSet): each variant offers events (strokes, apparatus, distances) priced per entry.
