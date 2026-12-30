@@ -77,15 +77,11 @@ export default function Events({ params }) {
         </div>}
         <p className="count" role="status">{list.length} {list.length === 1 ? 'activity' : 'activities'}{[...picked.map((id) => [CATEGORIES.find((c) => c.id === id).name, { cat: picked.filter((x) => x !== id).join(',') }]), ...tags].map(([l, p]) => <button key={l} type="button" className="ftag" aria-label={`Remove filter ${l}`} onClick={() => set(p)}>{l} <span aria-hidden="true">×</span></button>)}{any && <button type="button" className="text" onClick={() => go('/events', { replace: true, keep: true })}>Clear filters</button>}</p>
       </div>
-      {groups.map(([p, l]) => (
-        <section key={p.id} className="prog">
-          <header><h2>{p.name}</h2><p>{p.line}</p></header>
-          <ul className="cards">
-            {l.map((a) => <li key={a.id}><Card a={a} /></li>)}
-            {!l.length && <li className="none">No Vivathon activities are open yet.</li>}
-          </ul>
-        </section>
-      ))}
+      {groups.length > 0 && <section><h2 className="vh">Activities</h2>
+        <ul className="cards">
+          {groups.flatMap(([, l]) => l).map((a) => <li key={a.id}><Card a={a} /></li>)}
+          {!list.length && <li className="none">No Vivathon activities are open yet.</li>}
+        </ul></section>}
       {!groups.length && <div className="empty">{q.mode === 'online' && !ACTIVITIES.some((a) => a.mode === 'online') ? <><h2>No online events right now</h2><p>Every activity open at present takes place at a venue.</p></> : <><h2>No activities match</h2><p>Try another category, grade, age or city.</p></>}<button type="button" className="btn line" onClick={() => go('/events', { replace: true, keep: true })}>Clear filters</button></div>}
     </div>
     </>
