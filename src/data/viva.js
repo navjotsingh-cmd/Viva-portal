@@ -77,6 +77,14 @@ export const ACTIVITIES = EVENTS.map((e) => {
     about: COPY_FIX[e.sport] || info.about || '', format: COPY_FIX[e.sport] ? '' : info.format || '', rules: COPY_FIX[e.sport] ? [] : clean(info.rules),
   };
 });
+/** When a venue's event begins (India time). Venues without a time yet count from the start of the day. */
+export function startsAt(v) {
+  const m = /^(\d{1,2}):(\d{2}) ?(AM|PM)/i.exec(v.time || '');
+  const h = m ? (m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0) : 0;
+  return Date.parse(`${v.start}T${String(h).padStart(2, '0')}:${m ? m[2] : '00'}:00+05:30`);
+}
+/** The first event still to begin, from every programme and venue: { a, v, at }, or undefined. */
+export const nextEvent = (now = Date.now()) => ACTIVITIES.flatMap((a) => a.venues.map((v) => ({ a, v, at: startsAt(v) }))).filter((x) => x.at > now).sort((x, y) => x.at - y.at)[0];
 export const activityById = (id) => ACTIVITIES.find((a) => a.id === id);
 
 /* ---------- Flow per kind of activity ----------

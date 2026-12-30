@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { Photo } from '../components/Art.jsx';
-import { Arrow, Card, Rail } from '../components/Card.jsx';
+import { Arrow, Card, Rail, dayText } from '../components/Card.jsx';
 import Hero from '../components/Hero.jsx';
 import { Contours, Countdown, CountUp } from '../components/Motion.jsx';
 import { MEDALS, PARTNERS, STATS } from '../data/site.js';
-import { ACTIVITIES, PROGRAMMES } from '../data/viva.js';
+import { ACTIVITIES, PROGRAMMES, nextEvent } from '../data/viva.js';
 import { Link } from '../store.jsx';
 
 const at = (a) => new Date(a.start + 'T00:00:00').getTime();
@@ -21,7 +22,8 @@ const Tile = ({ id, img, front, pos, className = '' }) => (
 
 export default function Home() {
   const coming = ACTIVITIES.filter((a) => at(a) > Date.now()).sort((a, b) => a.start.localeCompare(b.start));
-  const next = coming.find(isSport);
+  const [up, setUp] = useState(nextEvent);
+  const next = up?.a;
   const spot = [next, ...['stars', 'family', 'junior-stars', 'workshops', 'sports'].map((p) => coming.find((a) => a.programme === p && a !== next))].filter(Boolean);
   const rest = coming.filter((a) => !spot.includes(a));
   return (
@@ -29,7 +31,7 @@ export default function Home() {
       <Hero />
 
       <section className="spot"><Rail title="In the spotlight">
-        {spot.map((a) => <li key={a.id}><Card a={a} dark>{a === next && <Countdown to={at(a)} />}</Card></li>)}
+        {spot.map((a) => <li key={a.id}>{a === next ? <Card a={a} dark place={up.v.name.includes(up.v.city.split(',')[0]) ? up.v.name : `${up.v.name}, ${up.v.city.split(',')[0]}`}><Countdown to={up.at} onEnd={() => setUp(nextEvent())} /><small>{dayText(up.v.start)}{up.v.time && `, ${up.v.time}`}</small></Card> : <Card a={a} dark />}</li>)}
       </Rail></section>
 
       <section className="sec"><Rail title="Upcoming sports" to="/events?programme=sports">{rest.filter(isSport).slice(0, 8).map((a) => <li key={a.id}><Card a={a} /></li>)}</Rail></section>

@@ -16,14 +16,14 @@ export const placeText = (a) => {
 export const dayText = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** One activity: picture with its date, then where, what, how it is entered and who can enter. `dark` is the spotlight version. */
-export function Card({ a, dark, as: H = 'h3', children }) {
+export function Card({ a, dark, as: H = 'h3', place, children }) {
   return (
     <Link to={'/events/' + a.id} className={'card' + (dark ? ' dark' : '')}>
       <span className="pic"><img src={pictureOf(a)} alt="" width="720" height="480" loading="lazy" decoding="async" />{!dark && <time dateTime={a.start}>{dayText(a.start)}</time>}</span>
       <span className="card-in">
         {!dark && <small>{placeText(a)}</small>}
         <H>{a.title}</H>
-        {dark ? <span className="card-end">{children || <small>{dayText(a.start)}</small>}<small>{placeText(a)}</small></span>
+        {dark ? <span className="card-end">{children || <small>{dayText(a.start)}</small>}<small>{place || placeText(a)}</small></span>
           : <><span className="chiplet">{entryText(a)}</span><span className="card-end"><small>Who can enter</small><b>{bandText(a)}</b></span></>}
       </span>
     </Link>

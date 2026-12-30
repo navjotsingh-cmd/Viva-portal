@@ -24,9 +24,11 @@ export function CountUp({ value }) {
 }
 
 /** Time left until a date, shown like a scoreboard clock. */
-export function Countdown({ to }) {
+export function Countdown({ to, onEnd }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const over = now >= to;
+  useEffect(() => { if (over) onEnd?.(); }, [over, to]);
   const s = Math.max(0, Math.floor((to - now) / 1000));
   const parts = [[Math.floor(s / 86400), 'Days'], [Math.floor(s / 3600) % 24, 'Hours'], [Math.floor(s / 60) % 60, 'Minutes'], [s % 60, 'Seconds']];
   return <div className="clock" role="timer" aria-live="off" aria-label={`${parts[0][0]} days and ${parts[1][0]} hours to go`}>{parts.map(([n, l]) => <span key={l} aria-hidden="true"><b key={n}>{String(n).padStart(2, '0')}</b><small>{l}</small></span>)}</div>;
