@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { entryText, feeText } from '../components/Card.jsx';
 import { FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
 import { Link, go, useStore } from '../store.jsx';
-import { canUserRegister, fmt, rolesText } from '../utils/helpers.js';
+import { anyoneCanRegister, canUserRegister, fmt, rolesText } from '../utils/helpers.js';
 import { ROLES } from '../auth/roles.js';
 
 export const dates = (v) => (v.start === v.end ? fmt(v.start) : `${fmt(v.start)} to ${fmt(v.end)}`);
@@ -11,7 +11,7 @@ export const catName = (a, v) => {
   const g = { m: 'Boys', f: 'Girls', x: '' }[v.g], age = v.label.split(' › ')[1];
   return [g, a.sport === 'mdm-look-alike' ? 'All ages' : age].filter(Boolean).join(', ');
 };
-const roleList = (a) => rolesText(a).replaceAll(' / ', ', ');
+const roleList = (a) => anyoneCanRegister(a) ? 'Any Viva account' : rolesText(a).replaceAll(' / ', ', ');
 
 export default function Activity({ a }) {
   const { user, regs, openAuth } = useStore();
@@ -27,7 +27,7 @@ export default function Activity({ a }) {
         <div>
           <Link to={'/events?programme=' + p.id} className="crumb">{p.name}</Link>
           <h1>{a.title}</h1>
-          <dl className="facts"><div><dt>Who can enter</dt><dd>{bandText(a)}</dd></div><div><dt>Entry</dt><dd>{entryText(a)}</dd></div><div><dt>Registration fee</dt><dd>{feeText(a)}</dd></div><div><dt>Registered by</dt><dd>{roleList(a)}</dd></div></dl>
+          <dl className="facts"><div><dt>Who can enter</dt><dd>{bandText(a)}</dd></div><div><dt>Entry</dt><dd>{entryText(a)}</dd></div><div><dt>Registration fee</dt><dd>{feeText(a)}</dd></div><div><dt>Who can register</dt><dd>{roleList(a)}</dd></div></dl>
           {allowed ? <button type="button" className="btn go big" onClick={() => start()}>Register</button>
             : <p className="note">You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {roleList(a)} accounts. <button type="button" className="text" onClick={() => openAuth()}>Switch account</button></p>}
         </div>

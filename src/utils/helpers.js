@@ -219,7 +219,7 @@ export const isIndividual = (ev) => !!MDM[ev.sport].individual;
 /** Registration category: 'team' (team sports), 'individual' (individual sports) or 'open' (open team tournament, ev.open). */
 export const accessOf = (ev) => (ev.open ? 'open' : isIndividual(ev) ? 'individual' : 'team');
 
-/** Open tournament: a team-sport event where Parents may register a team as well as Coaches and Teachers. */
+/** Open tournament: a team-sport event that is not limited to school teams. */
 export const openToAll = (ev) => accessOf(ev) === 'open';
 
 /** Price unit shown next to fees: "per player", "per event", "per team" or ''. */
@@ -232,9 +232,7 @@ export function priceUnit(ev) {
 export const gLabel = (ev, g) => (MDM[ev.sport].swim === 'relay' && g === 'x' ? 'Mixed' : GENDERS[g].label);
 
 /**
- * Roles that may register for this event:
- * team sports → Coach / Teacher; open team tournaments → Coach / Teacher / Parent; individual sports → all users
- * (Coach, Teacher, Parent, Student, Individual).
+ * Roles that may register for this event. The lists are in auth/roles.js; at present every account type may register for everything.
  */
 export function allowedRoles(ev) {
   const a = accessOf(ev);
@@ -243,11 +241,12 @@ export function allowedRoles(ev) {
 export const canUserRegister = (ev, user) => !!user && (!allowedRoles(ev) || allowedRoles(ev).includes(user.role));
 
 /** Listing visibility: every activity / event is visible to everyone, logged in or not. Who may register is a separate
-    check (canUserRegister): team sports → Coach / Teacher, open team events → also Parent, individual sports → all users. */
+    check (canUserRegister). */
 export const visibleTo = () => true;
 
 /** Roles that may register, as text, e.g. "Coach / Teacher". */
 export const rolesText = (ev) => allowedRoles(ev).map((r) => ROLES[r].label).join(' / ');
+export const anyoneCanRegister = (ev) => Object.keys(ROLES).every((r) => allowedRoles(ev).includes(r));
 
 /** Team size from the activity template (MDM min / max players), e.g. "7–16 players"; null for individual activities. */
 export function teamSize(ev) {

@@ -13,7 +13,7 @@ import { categoriesOf, emptyVariantState, initReg, regTotal, regView, relayEntri
 import { Person, Roster, Special, Tiles, specialText } from './parts.jsx';
 import { downloadTemplate, readCsv } from './csv.js';
 
-const WHO_LABEL = { coach: 'Coach', teacher: 'Teacher', parent: 'Parent', student: 'Parent', individual: 'Participant' };
+const WHO_LABEL = { coach: 'Coach', teacher: 'Teacher', parent: 'Parent', student: 'Parent', individual: 'Participant', schoolAdmin: 'School admin' };
 const RELATIONS = ['Mother', 'Father', 'Guardian'];
 
 export default function Register({ a, params }) {
@@ -205,7 +205,7 @@ function Flow({ a, user, params }) {
         <h1 ref={head} tabIndex={-1}>{TITLE[scene]}</h1>
 
         {scene === 'where' && <Where {...{ a, venueId, reg, regs, single, duo, relay, setWhere }} />}
-        {scene === 'who' && <Who {...{ reg, setReg, errs, setErrs, audience, setAudience, canDuo, duo, setDuo, sameSpoc, setSameSpoc, user, grown: a.variants.every((v) => adults(a, v)) }} />}
+        {scene === 'who' && <Who {...{ reg, setReg, errs, setErrs, audience, setAudience, canDuo, duo, setDuo, sameSpoc, setSameSpoc, user, grown: (picked.length ? picked : a.variants).every((v) => adults(a, v)) }} />}
         {scene === 'choose' && groups[0] && <Special a={a} v={groups[0].v} row={groups[0].rows[0]} id="ch" errs={errs} set={(patch) => { setRow(groups[0], 0, patch); setErrs({}); }} />}
         {scene === 'people' && <>
           {duo && <div className="person"><h3>You</h3><p>{reg.coach.name}</p>

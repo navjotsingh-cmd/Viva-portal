@@ -15,9 +15,10 @@ export const REGISTER_ROLES = ['coach', 'teacher', 'schoolAdmin'];
 export const FAMILY_ROLES = ['parent', 'student'];
 
 /* Tournament registration by category (see accessOf in utils/helpers.js). */
-export const TEAM_ROLES = ['coach', 'teacher']; // Team sports
-export const OPEN_TEAM_ROLES = ['coach', 'teacher', 'parent']; // Team sports marked open (parents may register a team too)
-export const INDIVIDUAL_ROLES = ['coach', 'teacher', 'parent', 'student', 'individual']; // Individual sports: all users
+/* Every account type may register for every activity, solo, pair or team. Shorten a list to limit that kind of activity. */
+export const TEAM_ROLES = Object.keys(ROLES); // Pairs, groups and team sports
+export const OPEN_TEAM_ROLES = Object.keys(ROLES); // Team sports marked open
+export const INDIVIDUAL_ROLES = Object.keys(ROLES); // Individual activities
 export const SINGLE_ENTRY_ROLES = ['parent', 'student', 'individual']; // one player per individual-sport registration
 
 /* Roles that get the CSV bulk upload for player details. */
