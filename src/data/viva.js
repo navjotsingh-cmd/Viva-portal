@@ -194,7 +194,7 @@ export function seatsFor(a, venue, v, regs) {
 
 /** Which photo stands for an activity, and for a whole programme. Stand-ins until Viva supplies its own. */
 const PHOTOS = {
-  football: 'football', cricket: 'cricket', basketball: 'basketball', throwball: 'net', badminton: 'badminton', bddoubles: 'badminton', tabletennis: 'tabletennis', swimming: 'swimming', swimrelay: 'swimming', tration: 'swimming',
+  football: 'football', cricket: 'cricket', basketball: 'basketball', throwball: 'net', badminton: 'badminton', bddoubles: 'badminton', tabletennis: 'tabletennis', swimming: 'swimming', swimrelay: 'swimming', tration: 'gymnastics',
   gymnastics: 'gymnastics', judo: 'martial', karate: 'martial', taekwondo: 'martial', chess: 'chess', 'mdm-pickle-ball': 'court', 'mdm-junior-champs-football': 'pitch', 'mdm-junior-champs-box-cricket': 'cricket', 'mdm-junior-champs-basketball': 'basketball',
 };
 const BY_NAME = [[/cupcake|chef/, 'cupcake'], [/voices|antakshari|poetry|beatbox|debate/, 'mic']];

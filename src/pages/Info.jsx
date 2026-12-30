@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ActivityIcon } from '../components/Art.jsx';
 import { feeText } from '../components/Card.jsx';
+import Enquiry from '../components/Enquiry.jsx';
 import { Banner, CountUp } from '../components/Motion.jsx';
 import { ALBUMS, BENGALURU, CITIES, LIVE, MEDALS, PEOPLE, PHONE, STATS, VIDEOS } from '../data/site.js';
 import { ACTIVITIES, PROGRAMMES, bandText, startsAt } from '../data/viva.js';
@@ -85,8 +86,9 @@ export function Contact() {
   const [city, setCity] = useState('Bengaluru');
   const venues = city === 'Bengaluru' ? BENGALURU : [...new Map(ACTIVITIES.flatMap((a) => a.venues).filter((v) => v.city.startsWith(city + ',') && /vibgyor/i.test(v.name)).map((v) => [v.name, [v.name, v.address, [], '']])).values()];
   return (
-    <><Banner title="Contact Us" img="/photos/court.webp" pos="50% 60%"><p>Call <a href={PHONE.href}>{PHONE.text}</a></p></Banner><div className="wrap page">
-      <h2>Find a campus</h2>
+    <><Banner title="Contact Us" img="/photos/court.webp" pos="50% 60%"><p>Call toll-free <a href={PHONE.href}>{PHONE.text}</a></p></Banner><div className="wrap page">
+      <Enquiry />
+      <h2 className="after">Find a campus</h2>
       <div className="progs" role="group" aria-label="City">{CITIES.map((c) => <button key={c} type="button" aria-pressed={c === city} onClick={() => setCity(c)}>{c}</button>)}</div>
       <ul className="campuses">{venues.map(([n, addr, ph, em]) => <li key={n + addr}><b>{n}</b><span>{addr}</span>{ph.map((x) => <a key={x} href={'tel:+91' + x}>+91 {x.slice(0, 5)} {x.slice(5)}</a>)}{em && <a href={'mailto:' + em}>{em}</a>}<a href={mapsUrl(addr)} target="_blank" rel="noreferrer">Directions</a></li>)}</ul>
       {!venues.length && <p>Call {PHONE.text} for the {city} campus.</p>}

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EVENT_SETS, MDM, RELAYS } from '../data/config.js';
 import { allowsDuo, bandText, pictureOf } from '../data/viva.js';
 import { Link } from '../store.jsx';
@@ -42,15 +42,27 @@ export function Card({ a, as: H = 'h3' }) {
 
 export const Arrow = ({ back }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={back ? 'M20 12H4M11 5l-7 7 7 7' : 'M4 12h16M13 5l7 7-7 7'} /></svg>;
 
-/** A heading with a side-scrolling row of cards and two arrow buttons. */
-export function Rail({ title, to, children }) {
+/** A heading with a side-scrolling row of cards and two arrow buttons. `auto` moves it on by itself until someone uses it. */
+export function Rail({ title, to, children, auto, className }) {
   const row = useRef(null);
-  const move = (d) => row.current.scrollBy({ left: d * row.current.clientWidth * 0.75, behavior: 'smooth' });
+  const [run, setRun] = useState(() => !!auto && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const move = (d) => { setRun(false); row.current.scrollBy({ left: d * row.current.clientWidth * 0.75, behavior: 'smooth' }); };
+  useEffect(() => {
+    if (!run) return;
+    const el = row.current;
+    const t = setInterval(() => {
+      if (el.matches(':hover') || el.contains(document.activeElement) || document.hidden) return;
+      const step = el.children[1].offsetLeft - el.children[0].offsetLeft;
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) el.scrollTo({ left: 0, behavior: 'smooth' }); else el.scrollBy({ left: step, behavior: 'smooth' });
+    }, 2600);
+    return () => clearInterval(t);
+  }, [run]);
   return (
     <div className="wrap rail">
       <div className="head"><h2>{to ? <Link to={to}>{title}<Arrow /></Link> : title}</h2>
-        <div className="arrows"><button type="button" aria-label={`${title}: scroll back`} onClick={() => move(-1)}><Arrow back /></button><button type="button" aria-label={`${title}: scroll forward`} onClick={() => move(1)}><Arrow /></button></div></div>
-      <ul ref={row}>{children}</ul>
+        <div className="arrows">{auto && <button type="button" aria-label={`${title}: ${run ? 'stop' : 'start'} moving`} onClick={() => setRun(!run)}><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={run ? 'M6 4h4v16H6ZM14 4h4v16h-4Z' : 'M7 4v16l13-8Z'} /></svg></button>}
+          <button type="button" aria-label={`${title}: scroll back`} onClick={() => move(-1)}><Arrow back /></button><button type="button" aria-label={`${title}: scroll forward`} onClick={() => move(1)}><Arrow /></button></div></div>
+      <ul ref={row} className={className} onTouchStart={() => setRun(false)}>{children}</ul>
     </div>
   );
 }

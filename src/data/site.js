@@ -1,6 +1,21 @@
 /* Content from the current VIVA website (vibgyorviva.com), read on 16 December 2026. */
 export const LIVE = 'https://vibgyorviva.com';
 export const PHONE = { text: '+91 6003 000 700', href: 'tel:+916003000700' };
+/* The links and number shown on vibgyorviva.com. */
+export const SOCIAL = [['Facebook', 'https://www.facebook.com/profile.php?id=61579286130929'], ['Instagram', 'https://www.instagram.com/vibgyorviva/'], ['YouTube', 'https://www.youtube.com/@VivaVIBGYOR']];
+/* Testimonial videos on Viva's YouTube channel. Pictures: public/viva/voice-<id>.jpg */
+export const VOICES = [
+  { id: 'ioztBIIBWNY', who: 'Principal', name: 'Nirmala Tomar', about: 'Principal, at the Viva 17 Grand Finale' },
+  { id: 'R6GzIOeHTmA', who: 'Participant', name: 'Young swimmers', about: 'On racing in the Viva swimming tournament' },
+  { id: 'hRrubTmrhD4', who: 'Parent', name: 'A VIBGYOR parent', about: 'On Viva as a stage for talent' },
+  { id: 'jjUhpbBMx6w', who: 'Principal', name: 'Maria Shanthi', about: 'Cluster Principal, at the Viva 17 Grand Finale' },
+  { id: '33zfoVvm5gc', who: 'Participant', name: 'Student performers', about: 'On their Viva journey' },
+  { id: '8uUIzu73LWM', who: 'Parent', name: 'Parent, JN Petit Technical High School', about: 'On the Viva football tournament' },
+  { id: '1jrpRjMuui4', who: 'Principal', name: 'Principal, Leads High School', about: 'On the Viva football tournament' },
+  { id: 'IITTh7Gf9_0', who: 'Participant', name: 'Student dancers', about: 'On their Viva journey' },
+  { id: 'IOzeXswRha4', who: 'Parent', name: 'A parent at Viva', about: 'On celebrating talent' },
+  { id: '7_3y0E0IOZA', who: 'Parent', name: 'Parents of participants', about: 'On why they trust Viva' },
+];
 export const STATS = [['18+', 'Years'], ['7+', 'States'], ['15+', 'Cities'], ['3,500+', 'Schools'], ['2,50,000+', 'Student participants']];
 export const PARTNERS = [['imoo', 'imoo'], ['Crazy Holidays', 'crazy-holidays'], ['Dale Sound & Lights', 'dale'], ['Aryavart Production', 'aryavart'], ['Sirona', 'sirona'], ['Audio Plus', 'audio-plus']];
 export const PEOPLE = [

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Photo } from '../components/Art.jsx';
 import { Card, Rail, dayText, feeText } from '../components/Card.jsx';
+import Enquiry from '../components/Enquiry.jsx';
 import Hero from '../components/Hero.jsx';
 import { Countdown, CountUp } from '../components/Motion.jsx';
+import Voices from '../components/Voices.jsx';
 import { MEDALS, PARTNERS, STATS } from '../data/site.js';
 import { ACTIVITIES, PROGRAMMES, nextEvent, pictureOf } from '../data/viva.js';
 import { Link } from '../store.jsx';
@@ -10,10 +11,9 @@ import { Link } from '../store.jsx';
 const at = (a) => new Date(a.start + 'T00:00:00').getTime();
 const isSport = (a) => a.programme === 'sports' || a.programme === 'junior-champs';
 const venuesOf = (word) => ACTIVITIES.filter((a) => a.title.toLowerCase().includes(word)).reduce((n, a) => n + a.venues.length, 0);
-const SPORTS = [['Football', 'football'], ['Cricket', 'cricket'], ['Swimming', 'swimming'], ['Basketball', 'basketball'], ['Badminton', 'badminton'], ['Judo', 'martial'], ['Table Tennis', 'tabletennis'], ['Chess', 'chess']];
-const POS = { football: '86% 50%', cricket: '84% 50%', chess: '40% 50%', tabletennis: '60% 50%' };
-const MORE = ['Throwball', 'Handball', 'Kho', 'Gymnastics', 'Skating', 'Karate', 'Taekwondo', 'Fencing', 'Pickle'].filter((w) => venuesOf(w.toLowerCase()));
-const LABEL = { Kho: 'Kho Kho', Pickle: 'Pickleball' };
+/* [name, word used in the search, photo, focus]. Without a photo, the sport's activity picture is used. */
+const SPORTS = [['Football', 'football', 'football', '86% 50%'], ['Cricket', 'cricket', 'cricket', '84% 50%'], ['Swimming', 'swimming', 'swimming'], ['Basketball', 'basketball', 'basketball'], ['Badminton', 'badminton', 'badminton'], ['Skating', 'skating'], ['Table Tennis', 'table tennis', 'tabletennis', '60% 50%'], ['Karate', 'karate'], ['Chess', 'chess', 'chess', '40% 50%'], ['Handball', 'handball'], ['Gymnastics', 'gymnastics', 'gymnastics'], ['Judo', 'judo', 'martial'], ['Pickleball', 'pickle'], ['Taekwondo', 'taekwondo'], ['Throwball', 'throwball'], ['Kho Kho', 'kho'], ['Fencing', 'fencing'], ['TRATION', 'tration']]
+  .map(([name, w, photo, pos]) => ({ name, w, pos, n: venuesOf(w), img: photo ? `/photos/${photo}.webp` : pictureOf(ACTIVITIES.find((a) => a.title.toLowerCase().includes(w)) || ACTIVITIES[0]) })).filter((s) => s.n);
 const find = (w) => '/events?q=' + encodeURIComponent(w);
 const PROG = Object.fromEntries(PROGRAMMES.map((p) => [p.id, { ...p, n: ACTIVITIES.filter((a) => a.programme === p.id).length }]));
 const Tile = ({ id, img, front, pos, className = '' }) => (
@@ -66,19 +66,20 @@ export default function Home() {
       <section className="sec"><Rail title="Upcoming sports" to="/events?programme=sports">{coming.filter(isSport).slice(0, 8).map((a) => <li key={a.id}><Card a={a} /></li>)}</Rail></section>
       <section className="sec"><Rail title="Upcoming stage and workshops" to="/events">{coming.filter((a) => !isSport(a)).slice(0, 8).map((a) => <li key={a.id}><Card a={a} /></li>)}</Rail></section>
 
-      <section className="wrap sec">
-        <div className="head"><h2>Discover by sport</h2></div>
-        <ul className="sports">{SPORTS.map(([name, photo]) => { const n = venuesOf(name.toLowerCase()); return (
-          <li key={name} className="rv"><Link to={find(name)}><span><Photo name={photo} style={{ objectPosition: POS[photo] }} width="960" height="640" /></span><b>{name}</b><small>{n} {n === 1 ? 'venue' : 'venues'}</small></Link></li>); })}</ul>
-        <ul className="more" aria-label="More sports">{MORE.map((w) => <li key={w}><Link to={find(w)}>{LABEL[w] || w}</Link></li>)}</ul>
-      </section>
+      <section className="sec"><Rail title="Discover by sport" auto className="sports">
+        {SPORTS.map((s) => <li key={s.name}><Link to={find(s.w)}><span><img src={s.img} alt="" loading="lazy" style={{ objectPosition: s.pos }} width="960" height="640" /></span><b>{s.name}</b><small>{s.n} {s.n === 1 ? 'venue' : 'venues'}</small></Link></li>)}
+      </Rail></section>
 
       <section className="tally"><div className="wrap">
         <div><h2>Medal tally</h2><p>School rankings for 2026–27.</p><Link to="/leaderboard" className="btn white">Open the LeaderBoard</Link></div>
         <ol className="podium">{MEDALS.slice(0, 3).map(([n, g, s, b], i) => <li key={n} className={'p' + (i + 1)}><span>{n}</span><small>{g} gold, {s} silver, {b} bronze</small><b>{i + 1}</b></li>)}</ol>
       </div></section>
 
-      <section className="wrap sec partners"><h2><span>Our partners</span></h2><ul>{PARTNERS.map(([n, f]) => <li key={n}><span><img src={`/viva/partner-${f}.webp`} alt="" loading="lazy" /></span><b>{n}</b></li>)}</ul></section>
+      <Voices />
+
+      <div className="wrap sec"><Enquiry /></div>
+
+      <section className="wrap sec partners"><h2><span>Our partners</span></h2><ul>{PARTNERS.map(([n, f]) => <li key={n}><span><img src={`/viva/partner-${f}.webp`} alt={n} loading="lazy" /></span></li>)}</ul></section>
     </>
   );
 }

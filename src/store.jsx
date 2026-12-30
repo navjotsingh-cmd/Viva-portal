@@ -36,7 +36,9 @@ export function StoreProvider({ children }) {
 export function go(to, { replace = false, keep = false } = {}) {
   window.history[replace ? 'replaceState' : 'pushState']({}, '', to);
   window.dispatchEvent(new Event('viva:nav'));
-  if (!keep) window.scrollTo(0, 0);
+  const hash = to.split('#')[1];
+  if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView(), 60);
+  else if (!keep) window.scrollTo(0, 0);
 }
 export function usePath() {
   const get = () => window.location.pathname + window.location.search;
