@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EVENT_SETS, MDM, RELAYS } from '../data/config.js';
-import { allowsDuo, bandText, pictureOf } from '../data/viva.js';
+import { MODES, allowsDuo, bandText, pictureOf } from '../data/viva.js';
 import { Link } from '../store.jsx';
 import { inr } from '../utils/helpers.js';
 
@@ -32,7 +32,7 @@ export function Card({ a, as: H = 'h3' }) {
     <Link to={'/events/' + a.id} className={'card c-' + a.programme}>
       <span className="pic"><img src={pictureOf(a)} alt="" width="720" height="480" loading="lazy" decoding="async" /><time dateTime={a.start}>{dayText(a.start)}</time></span>
       <span className="card-in">
-        <small>{placeText(a)}</small>
+        <small>{MODES[a.mode]}{a.mode === 'offline' && ` · ${placeText(a)}`}</small>
         <H>{a.title}</H>
         <span className="chiplet">{entryText(a)}</span><span className="card-end"><small>Who can enter</small><b>{bandText(a)}</b><small className="fee-l">Registration fee</small><b className="price">{feeText(a)}</b></span>
       </span>

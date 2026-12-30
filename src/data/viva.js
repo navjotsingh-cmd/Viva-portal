@@ -58,6 +58,10 @@ const COPY_FIX = {
   'mdm-retro-antakshari': 'Teams trade retro film songs in the classic last-letter singing game.',
   'mdm-debate-slam-speak-your-mind': 'Pairs argue for and against a motion in front of the judges.',
 };
+/* Activities held online. Add an activity's id (the last part of its page address, e.g. 'mdm-quiz-league') to list it as
+ * Online on the Events page, its card and its own page. The supplied sheet has a venue for every activity, so none is online yet. */
+const ONLINE = [];
+export const MODES = { offline: 'Offline', online: 'Online' };
 const clean = (list) => (list || []).filter((r) => !/^rules:?$/i.test(r.trim()));
 
 /** Every VIVA activity with its programme, flow and dated venues. */
@@ -73,7 +77,7 @@ export const ACTIVITIES = EVENTS.map((e) => {
   return {
     ...e, venues, variants, open: e.open || lookAlike,
     start: venues[0].start, end: venues.map((v) => v.end).sort().pop(), regBefore: venues.map((v) => v.regBefore).sort().pop(),
-    programme: programmeOf(e.sport), kind: kindOf(e),
+    programme: programmeOf(e.sport), kind: kindOf(e), mode: ONLINE.includes(e.id) ? 'online' : 'offline',
     about: COPY_FIX[e.sport] || info.about || '', format: COPY_FIX[e.sport] ? '' : info.format || '', rules: COPY_FIX[e.sport] ? [] : clean(info.rules),
   };
 });

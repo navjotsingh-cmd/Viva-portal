@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { entryText, feeText } from '../components/Card.jsx';
-import { FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
+import { MODES, FLOWS, PROGRAMME, allowsDuo, bandText, offerFor, offerText, offerWindows, pictureOf, seatsFor } from '../data/viva.js';
 import { Link, go, useStore } from '../store.jsx';
 import { anyoneCanRegister, canUserRegister, fmt, rolesText } from '../utils/helpers.js';
 import { ROLES } from '../auth/roles.js';
@@ -27,7 +27,7 @@ export default function Activity({ a }) {
         <div>
           <Link to={'/events?programme=' + p.id} className="crumb">{p.name}</Link>
           <h1>{a.title}</h1>
-          <dl className="facts"><div><dt>Who can enter</dt><dd>{bandText(a)}</dd></div><div><dt>Entry</dt><dd>{entryText(a)}</dd></div><div><dt>Registration fee</dt><dd>{feeText(a)}</dd></div><div><dt>Who can register</dt><dd>{roleList(a)}</dd></div></dl>
+          <dl className="facts"><div><dt>Who can enter</dt><dd>{bandText(a)}</dd></div><div><dt>Event type</dt><dd>{MODES[a.mode]}</dd></div><div><dt>Entry</dt><dd>{entryText(a)}</dd></div><div><dt>Registration fee</dt><dd>{feeText(a)}</dd></div><div><dt>Who can register</dt><dd>{roleList(a)}</dd></div></dl>
           {allowed ? <button type="button" className="btn go big" onClick={() => start()}>Register</button>
             : <p className="note">You are signed in as {ROLES[user.role].label}. Registration for this activity is open to {roleList(a)} accounts. <button type="button" className="text" onClick={() => openAuth()}>Switch account</button></p>}
         </div>

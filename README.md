@@ -14,6 +14,7 @@ Accounts, registrations and seats are kept in the browser (localStorage). There 
 - `src/register/`: registration flow
 - `src/data/config.js`, `src/data/mdmActivities.js`: activities from Competitions & Tournaments
 
+- `src/data/viva.js`: the `ONLINE` list names the activities held online; everything else is Offline
 - `src/data/blog.js`: blog posts
 - `src/data/assistant.js`: answers given by the chat assistant (rule-based, no outside service)
 - `src/data/site.js`: phone, social links, testimonial videos, partners
